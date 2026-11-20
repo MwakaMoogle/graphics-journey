@@ -7,3 +7,6 @@ compile_commands.json
 
 # macOS specific junk files
 .DS_Store
+
+**/build-win/*
+!**/build-win/*.exe
