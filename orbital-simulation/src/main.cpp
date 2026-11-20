@@ -52,6 +52,7 @@ const glm::vec3 moonGrey = normaliseRGB(glm::vec3(207.0f, 234.0f, 233.0f));
 const glm::vec3 brightSun = normaliseRGB(glm::vec3(254.0f, 211.0f, 60.0f));
 const glm::vec3 starlightBlue = normaliseRGB(glm::vec3(38.0f, 132.0f, 255.0f));
 const glm::vec3 fireryOrange = normaliseRGB(glm::vec3(232.0f, 86.0f, 7.0f));
+const glm::vec3 sunLight = normaliseRGB(glm::vec3(255.0f, 255.0f, 224.0f));
 
 // Main funciton
 int main() {
@@ -67,14 +68,12 @@ int main() {
     Shader starShader("../assets/shaders/star.vert", "../assets/shaders/star.frag");
     Shader coronaShader("../assets/shaders/corona.vert", "../assets/shaders/corona.frag");
     PointLight sun;
-    PointLight sun2;
 
     // Create sphere master geometry
     Sphere sphereGeoemtry(64, 64);
 
     // Initialise planet objects
     Planet sunModel(&sphereGeoemtry);
-    Planet sunModel2(&sphereGeoemtry);
     Planet sunCorona(&sphereGeoemtry);
     Planet earth(&sphereGeoemtry);
     Planet moon(&sphereGeoemtry);
@@ -82,13 +81,6 @@ int main() {
     // Sun config
     sunModel.colour =  brightSun;
     sunModel.transform.scale = glm::vec3(2.0f);
-
-    // Sun2
-    sunModel2.colour = starlightBlue;
-    sunModel2.transform.scale = glm::vec3(1.5f);
-    sunModel2.rotationSpeed = 0.2f;
-    sunModel2.orbitalRadius = 16.0f;
-    sunModel2.orbitalSpeed = 0.3f;
 
     // Corona config
     sunCorona.colour = fireryOrange;
@@ -132,15 +124,12 @@ int main() {
         // Update
         float scaledDelta = deltaTime * simulationSpeed;
         sunModel.update(scaledDelta, glm::vec3(0.0f));
-        sunModel2.update(scaledDelta, sunModel.transform.position);
         sunCorona.update(scaledDelta, glm::vec3(0.0f));
         earth.update(scaledDelta, sunModel.transform.position);
         moon.update(scaledDelta, earth.transform.position);
 
         sun.position = sunModel.transform.position;
-        sun.colour = sunModel.colour;
-        sun2.position = sunModel2.transform.position;
-        sun2.colour = sunModel2.colour;
+        sun.colour = sunLight;
         
         // Camera/View and Projection Matrices
         glm::mat4 projection = glm::perspective(glm::radians(45.0f), (float)scr_width / (float)scr_height, 0.1f, 100.0f);
@@ -153,7 +142,6 @@ int main() {
         starShader.setVec3("viewPos", camera.position);
 
         sunModel.draw(starShader);
-        sunModel2.draw(starShader);
 
         // Draw lit objects
         phongShader.use();
@@ -168,9 +156,6 @@ int main() {
         phongShader.setVec3("lights[0].position", sun.position);
         phongShader.setVec3("lights[0].colour", sun.colour);
 
-        phongShader.setVec3("lights[1].position", sun2.position);
-        phongShader.setVec3("lights[1].colour", sun2.colour);
- 
         earth.draw(phongShader);
         moon.draw(phongShader);
         
