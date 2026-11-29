@@ -17,7 +17,7 @@ void Planet::draw(const Shader& shader) const {
     sphere->draw();
 };
 
-void Planet::update(float deltaTime, glm::vec3 centerPoint) {
+void Planet::update(float deltaTime, glm::vec3 centrePoint) {
     // Planet Rotation
     transform.rotation.y += rotationSpeed * deltaTime;
 
@@ -25,10 +25,10 @@ void Planet::update(float deltaTime, glm::vec3 centerPoint) {
         orbitalAngle += orbitalSpeed * deltaTime;
     
         // Orbit -Unit Circle Mapping
-        transform.position.x = centerPoint.x + (std::cos(orbitalAngle) * orbitalRadius);
-        transform.position.z = centerPoint.z + (std::sin(orbitalAngle) * orbitalRadius);
+        transform.position.x = centrePoint.x + (std::cos(orbitalAngle) * orbitalRadius);
+        transform.position.z = centrePoint.z + (std::sin(orbitalAngle) * orbitalRadius);
 
-        // Keep Y reletive to center
-        transform.position.y = centerPoint.y;
+        // Keep Y reletive to centre
+        transform.position.y = centrePoint.y;
     }
 };

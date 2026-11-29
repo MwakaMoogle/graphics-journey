@@ -29,7 +29,7 @@ class Planet {
 
         // Mathods
         void draw(const Shader& shader) const;
-        void update(float deltaTime, glm::vec3 centerPoint);
+        void update(float deltaTime, glm::vec3 centrePoint);
 
     private:
         Sphere* sphere;

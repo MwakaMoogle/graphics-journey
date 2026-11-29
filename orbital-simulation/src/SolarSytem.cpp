@@ -1,0 +1,95 @@
+/*
+ * AI Use: I used AI to come up with the scale to use for the solar system. As having a
+ *         realistic scale would make everything to small for the screen.I took the values
+ *         it gave me for the Planet's attributes created each body matching them. It uses
+ *         compressed logarithmic scalling.
+ */
+
+#include <SolarSystem.hpp>
+
+SolarSystem::SolarSystem(Sphere* sharedSphere) : sunCorona(sharedSphere) {
+    // 0: Sun (parentIndex = -1, orbits origin)
+    addBody("Sun", sharedSphere, -1, {254, 211, 60}, 4.0f, 0.0f, 0.0f, 0.0f, 0.15f);
+
+    // Sun Corona (scales with Sun)
+    sunCorona.colour = normaliseRGB({232, 86, 7});
+    sunCorona.transform.scale = glm::vec3(4.0f * 1.25);
+
+    // 1-8:  Add the the planets orbiting the Sun (parentIndex = 0)
+    addBody("Mercury", sharedSphere, 0, {169, 169, 169}, 0.38f, 8.0f, 7.0f, 1.6f, 0.1f);
+    addBody("Venus", sharedSphere, 0, {227, 187, 118}, 0.95f, 16.0f, 10.0f, 1.15f, -0.08f);
+    addBody("Earth", sharedSphere, 0, {40, 122, 184}, 1.0f, 64.0f, 14.0f, 0.8f, 1.6f);
+    addBody("Mars", sharedSphere, 0, {193, 68, 14}, 0.53f, 12.0f, 18.5f, 0.6f, 0.95f);
+    addBody("Jupiter", sharedSphere, 0, {216, 202, 157}, 2.6f, 16.0f, 29.0f, 0.35f, 2.2f);
+    addBody("Saturn", sharedSphere, 0, {234, 214, 184}, 2.2f, 16.0f, 39.0f, 0.25f, 2.0f);
+    addBody("Uranus", sharedSphere, 0, {175, 221, 229}, 1.45f, 32.0f, 48.0f, 0.18f, -1.4f);
+    addBody("Neptune", sharedSphere, 0, {63, 84, 186}, 1.4f, 32.0f, 56.0f, 0.14f, 1.5f);
+    
+    // 9:  Moon orbiting Eath (parentIndex = 3)
+    addBody("Moon", sharedSphere, 3, {207, 334, 233}, 0.27f, 4.0f, 2.2f, 2.5f, 1.0f);
+}
+
+// Adds the body's attributes to the bodies vector
+void SolarSystem::addBody(const std::string &name, Sphere *sphere, int parentIndex, glm::vec3 rgb255,
+                          float scale, float shininess, float orbitalRadius, float orbitalSpeed,
+                          float rotationSpeed) {
+    Planet p(sphere);
+    p.colour = normaliseRGB(rgb255);
+    p.transform.scale = glm::vec3(scale);
+    p.shininess = shininess;
+    p.orbitalRadius = orbitalRadius;
+    p.orbitalSpeed = orbitalSpeed;
+    p.rotationSpeed = rotationSpeed;
+    
+    bodies.push_back({name, p, parentIndex});
+}
+
+// Updates the whole solarsytem on the screen 
+void SolarSystem::update(float scaledDelta) {
+    for (auto& entry : bodies) {
+        glm::vec3 parentPos = (entry.parentIndex >= 0) 
+        ? bodies[entry.parentIndex].planet.transform.position 
+        : glm::vec3(0.0f);
+        entry.planet.update(scaledDelta, parentPos);
+    }
+    sunCorona.update(scaledDelta, getSunPosition());
+}
+
+// Draw the Sun
+void SolarSystem::drawSun(Shader &starShader) {
+    if (!bodies.empty()) {
+        bodies[0].planet.draw(starShader);
+    }
+}
+
+// Draws the Planets
+void SolarSystem::drawPlanets(Shader &phongShader) {
+    for (size_t i = 1; i < bodies.size(); ++i) {
+        bodies[i].planet.draw(phongShader);
+    }
+}
+
+// Draws the Corona
+void SolarSystem::drawCorona(Shader &coronaShader) {
+    sunCorona.draw(coronaShader);
+}
+
+// Gets the suns posisiton
+glm::vec3 SolarSystem::getSunPosition() const {
+    return bodies.empty() ? glm::vec3(0.0f) : bodies[0].planet.transform.position;
+}
+
+// Gets the position of a specified body
+glm::vec3 SolarSystem::getBodyPosition(const std::string &name) const {
+    for (const auto& entry : bodies) {
+        if (entry.name == name) {
+            return entry.planet.transform.position;
+        }
+    }
+    return glm::vec3(0.0f);
+}
+
+glm::vec3 SolarSystem::normaliseRGB(glm::vec3 rgb) {
+    return rgb / 255.0f;
+}
+

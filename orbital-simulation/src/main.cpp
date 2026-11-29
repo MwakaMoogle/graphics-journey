@@ -7,7 +7,6 @@
  *              rendering pipeline for the orbital simulation
  */
 
-#include <cmath>
 #include <cstdio>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
@@ -18,6 +17,7 @@
 #include <Planet.hpp>
 #include <Camera.hpp>
 #include <Light.hpp>
+#include <SolarSystem.hpp>
 
 #include <glm/glm.hpp>
 
@@ -41,7 +41,7 @@ float lastTime = 0.0f;
 float simulationSpeed = 1.0f;
 
 // Camera
-Camera camera(glm::vec3(0.0f, 0.0f, 8.0f));
+Camera camera(glm::vec3(0.0f, 20.0f, 55.0f));
 float lastX = scr_width / 2.0f;
 float lastY = scr_height / 2.0f;
 bool firstMouse = true;
@@ -68,38 +68,10 @@ int main() {
     Shader starShader("../assets/shaders/star.vert", "../assets/shaders/star.frag");
     Shader coronaShader("../assets/shaders/corona.vert", "../assets/shaders/corona.frag");
     PointLight sun;
-
-    // Create sphere master geometry
-    Sphere sphereGeoemtry(64, 64);
-
-    // Initialise planet objects
-    Planet sunModel(&sphereGeoemtry);
-    Planet sunCorona(&sphereGeoemtry);
-    Planet earth(&sphereGeoemtry);
-    Planet moon(&sphereGeoemtry);
-
-    // Sun config
-    sunModel.colour =  brightSun;
-    sunModel.transform.scale = glm::vec3(2.0f);
-
-    // Corona config
-    sunCorona.colour = fireryOrange;
-    sunCorona.transform.scale = sunModel.transform.scale * 1.25f;
     
-    // Earth config
-    earth.colour = earthBlue;
-    earth.shininess = 64.0f;
-    earth.rotationSpeed = 0.5f;
-    earth.orbitalRadius = 12.0f;
-    earth.orbitalSpeed = 0.8f;
-
-    // Moon config
-    moon.colour = moonGrey;
-    moon.shininess = 4.0f;
-    moon.transform.scale = glm::vec3(0.27f);
-    moon.rotationSpeed = 1.0f;
-    moon.orbitalRadius = 2.0f;
-    moon.orbitalSpeed = 2.5f;
+    // Initialise Solar System
+    Sphere sphereGeometry(64, 64);
+    SolarSystem solarSystem(&sphereGeometry);
 
     // Enable Depth Testing
     glEnable(GL_DEPTH_TEST);
@@ -123,12 +95,9 @@ int main() {
 
         // Update
         float scaledDelta = deltaTime * simulationSpeed;
-        sunModel.update(scaledDelta, glm::vec3(0.0f));
-        sunCorona.update(scaledDelta, glm::vec3(0.0f));
-        earth.update(scaledDelta, sunModel.transform.position);
-        moon.update(scaledDelta, earth.transform.position);
+        solarSystem.update(scaledDelta);
 
-        sun.position = sunModel.transform.position;
+        sun.position = solarSystem.getSunPosition();
         sun.colour = sunLight;
         
         // Camera/View and Projection Matrices
@@ -140,24 +109,18 @@ int main() {
         starShader.setMat4("projection", projection);
         starShader.setMat4("view", view);
         starShader.setVec3("viewPos", camera.position);
-
-        sunModel.draw(starShader);
+        solarSystem.drawSun(starShader);
 
         // Draw lit objects
         phongShader.use();
         phongShader.setMat4("projection", projection);
         phongShader.setMat4("view", view);
-
-        // Send light uniforms
         phongShader.setVec3("viewPos", camera.position);
-
-        phongShader.setInt("numLights", 2);
-        
+        phongShader.setInt("numLights", 1);
         phongShader.setVec3("lights[0].position", sun.position);
         phongShader.setVec3("lights[0].colour", sun.colour);
+        solarSystem.drawPlanets(phongShader);
 
-        earth.draw(phongShader);
-        moon.draw(phongShader);
         
         // Draw transparent objects
         glEnable(GL_BLEND);                 // Turn blending on
@@ -168,8 +131,7 @@ int main() {
         coronaShader.setMat4("projection", projection);
         coronaShader.setMat4("view", view);
         coronaShader.setVec3("viewPos", camera.position);
-
-        sunCorona.draw(coronaShader);
+        solarSystem.drawCorona(coronaShader);
 
         glDepthMask(GL_TRUE);               // Re-enable depth writing
         glDisable(GL_BLEND);                // Turn blending off 
@@ -299,8 +261,5 @@ void mouseCallback(GLFWwindow* window, double xPosIn, double yPosIn) {
 
 // Normalises RGB values
 glm::vec3 normaliseRGB(glm::vec3 rgbValue) {
-    float nR = rgbValue.x / 255.0f;
-    float nG = rgbValue.y / 255.0f;
-    float nB = rgbValue.b / 255.0f;
-    return glm::vec3(nR, nG, nB);
+    return rgbValue / 255.0f;
 };

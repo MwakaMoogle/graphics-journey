@@ -1,3 +1,9 @@
+# AI use: The build proccess is almost entierly generated with AI.
+#         with me primarily using unix based OS's it was challenge
+#         to get it setup by myself. I've expanded this CMake file
+#         as I've added more files to this project, updating all the links.
+
+
 cmake_minimum_required(VERSION 3.14)
 project(OrbitalSimulation)
 
@@ -34,6 +40,7 @@ add_executable(orbital_engine
     src/glad.c
     src/Sphere.cpp
     src/Planet.cpp
+    src/SolarSytem.cpp
 )
 
 if(MINGW)
