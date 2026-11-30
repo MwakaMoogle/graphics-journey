@@ -7,12 +7,30 @@
  */
 #ifndef TEXTURE_H
 #define TEXTURE_H
-#define STB_IMAGE_IMPLEMENTATION
 
-#include <stb_image.h>
+#include <glad/glad.h>
+#include <string>
 
 class Texture {
-     
+    public:
+        // Constructors
+        Texture();
+        Texture(const std::string& fPath); 
+
+        // Destructor
+        ~Texture();
+
+        // Methods
+        bool load(const std::string& fPath, bool flip = true);
+        void bind(unsigned int texSlot = 0);
+        unsigned int getTextureID();
+        bool isLoaded();
+        void destroy();
+    private:
+        unsigned int ID = 0;
+        int Width;
+        int Height;
+        int nrChannels;
 };
 
 #endif 
