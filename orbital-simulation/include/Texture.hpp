@@ -15,7 +15,7 @@ class Texture {
     public:
         // Constructors
         Texture();
-        Texture(const std::string& fPath); 
+        Texture(const std::string& fPath, bool flip = true); 
 
         // Destructor
         ~Texture();
@@ -28,8 +28,8 @@ class Texture {
         void destroy();
     private:
         unsigned int ID = 0;
-        int Width;
-        int Height;
+        int width;
+        int height;
         int nrChannels;
 };
 
