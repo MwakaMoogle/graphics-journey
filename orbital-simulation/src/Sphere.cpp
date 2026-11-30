@@ -40,6 +40,8 @@ Sphere::Sphere(unsigned int xSegments, unsigned int ySegments) {
             float xPos = std::cos(xSegment * 2.0f * PI) * std::sin(ySegment * PI);
             float yPos = std::cos(ySegment * PI);
             float zPos = std::sin(xSegment * 2.0f * PI) * std::sin(ySegment * PI);
+            float u = xSegment;
+            float v = ySegment;
 
             // Position (Location 0)
             verticies.push_back(xPos);
@@ -56,6 +58,10 @@ Sphere::Sphere(unsigned int xSegments, unsigned int ySegments) {
             verticies.push_back(xPos);
             verticies.push_back(yPos);
             verticies.push_back(zPos);
+
+            // Texture Coordiantes (Location 3) 
+            verticies.push_back(u);
+            verticies.push_back(v);
         }
     }
 
@@ -97,13 +103,13 @@ Sphere::Sphere(unsigned int xSegments, unsigned int ySegments) {
     /*
      * Configure the Vertex Layout
      * Tells the GPU how to interprut the giant block of floats in the VBO.
-     * Since there are 10 floats pushed per vertex (3 pos + 4 col + 3 norm),
-     * the 'stride' is 10 * sizeof(float)
+     * Since there are 12 floats pushed per vertex (3 pos + 4 col + 3 norm + 2 texture coords),
+     * the 'stride' is 12 * sizeof(float)
      * Stride: Total size of bytes in a complete vertex, tells the GPU exactly
      *         how far to jump forward in the memory buffer to find the start of
      *         the next vertex.
      */
-    int stride = 10 * sizeof(float); // 40 bytes
+    int stride = 12 * sizeof(float); // 48 bytes
     
     // Attribute 0: Postion
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, (void*)0);
@@ -116,6 +122,9 @@ Sphere::Sphere(unsigned int xSegments, unsigned int ySegments) {
     // Attribute 2: Normal
     glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, stride, (void*)(7 * sizeof(float)));
     glEnableVertexAttribArray(2);
+
+    // Attribute 3: Texture Coordinates
+    glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, stride,  (void*)(10 * sizeof(float)));
 
     // Unbind VAO to prevent accidental tampering later
     glBindVertexArray(0);

@@ -10,6 +10,7 @@ out vec4 fragColour;
 
 in vec3 fragPos;
 in vec3 fragNormal;
+in vec2 fragTexCoords;
 
 // Materrial Varaibles
 uniform vec3 objectColour;
