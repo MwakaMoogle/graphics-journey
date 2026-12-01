@@ -42,6 +42,7 @@ add_executable(orbital_engine
     src/Planet.cpp
     src/SolarSytem.cpp
     src/Texture.cpp
+    src/Circle.cpp
 )
 
 if(MINGW)

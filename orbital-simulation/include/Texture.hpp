@@ -45,11 +45,12 @@ class Texture {
         Texture& operator=(Texture&& other) noexcept;
 
         // Methods
-        bool load(const std::string& fPath, bool flip = true);
+        bool load(const std::string& fPath, bool flip = false, bool clampToEdge = false);
         void bind(unsigned int slot = 0) const;
         unsigned int getTextureID() const;
         bool isLoaded() const;
         void destroy();
+
     private:
         unsigned int ID = 0;
         int width;

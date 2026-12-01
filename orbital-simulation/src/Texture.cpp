@@ -49,11 +49,12 @@ Texture& Texture::operator=(Texture &&other) noexcept {
 
 //Takes a file path for an texture image, and returns if it was read successfully or not
 // https://solarianprogrammer.com/2019/06/10/c-programming-reading-writing-images-stb_image-libraries/
-bool Texture::load(const std::string& fPath, bool flip) {
+bool Texture::load(const std::string& fPath, bool flip, bool clampToEdge) {
     if (ID != 0) {
         destroy();
     }
     stbi_set_flip_vertically_on_load(flip);
+    GLenum wrapMode = clampToEdge ? GL_CLAMP_TO_EDGE : GL_REPEAT;
     
     // read the image file and store it
     unsigned char* data = stbi_load(fPath.c_str(), &width, &height, &nrChannels, 0);
@@ -84,8 +85,8 @@ bool Texture::load(const std::string& fPath, bool flip) {
     glBindTexture(GL_TEXTURE_2D, ID);
 
     // Set wrapping and filtering parameters
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrapMode);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrapMode);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 

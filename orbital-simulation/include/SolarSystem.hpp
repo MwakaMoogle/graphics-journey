@@ -11,6 +11,7 @@
 
 
 #pragma once
+
 #ifndef SOLARSYSTEM_H
 #define SOLARSYSTEM_H
 
@@ -20,6 +21,8 @@
 #include <Sphere.hpp>
 #include <Planet.hpp>
 #include <Shader.hpp>
+#include "Circle.hpp"
+#include "Transform.hpp"
 
 struct BodyEntry {
     std::string name;
@@ -27,16 +30,25 @@ struct BodyEntry {
     int parentIndex; // -1 for Sun (origin), otherwise index in bodies vector
 };
 
+struct Ring {
+    Circle* geometry;
+    glm::vec3 colour = glm::vec3(1.0f);
+    Transform transform;
+    Texture texture;
+    int parentIndex;
+};
+
 class SolarSystem {
     public:
         // Constructor
-        SolarSystem(Sphere* sharedSphere);
+        SolarSystem(Sphere* sharedSphere, Circle* sharederRing);
         
         // Methods
         void update(float scaledDelta);
         void drawSun(Shader& starShader);
         void drawPlanets(Shader& phongShader);
         void drawCorona(Shader& coronaShader);
+        void drawRing(Shader& ringShader);
 
         glm::vec3 getSunPosition() const;
         glm::vec3 getBodyPosition(const std::string& name) const;
@@ -44,6 +56,7 @@ class SolarSystem {
     private:
         std::vector<BodyEntry> bodies;
         Planet sunCorona;
+        Ring saturnRing;
 
         void addBody(const std::string& name, Sphere* sphere, int parentIndex, glm::vec3 rgb255,
                      float scale, float shininess, float orbitalRadius, float orbitalSpeed,

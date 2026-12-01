@@ -7,6 +7,7 @@
  *              rendering pipeline for the orbital simulation
  */
 
+#include "Circle.hpp"
 #include <cstdio>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
@@ -67,11 +68,13 @@ int main() {
     Shader phongShader("../assets/shaders/phong.vert", "../assets/shaders/phong.frag");
     Shader starShader("../assets/shaders/star.vert", "../assets/shaders/star.frag");
     Shader coronaShader("../assets/shaders/corona.vert", "../assets/shaders/corona.frag");
+    Shader ringShader("../assets/shaders/phong.vert", "../assets/shaders/ring.frag");
     PointLight sun;
     
     // Initialise Solar System
     Sphere sphereGeometry(64, 64);
-    SolarSystem solarSystem(&sphereGeometry);
+    Circle ringGeometry(64, 1.2f, 2.3f);
+    SolarSystem solarSystem(&sphereGeometry, &ringGeometry);
 
     // Enable Depth Testing
     glEnable(GL_DEPTH_TEST);
@@ -124,8 +127,19 @@ int main() {
         
         // Draw transparent objects
         glEnable(GL_BLEND);                 // Turn blending on
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         glDepthMask(GL_FALSE);              // Disable depth writing
+       
+        ringShader.use();
+        ringShader.setMat4("projection", projection);
+        ringShader.setMat4("view", view);
+        ringShader.setVec3("viewPos", camera.position);
+        ringShader.setInt("numLights", 1);
+        ringShader.setVec3("lights[0].position", sun.position);
+        ringShader.setVec3("lights[0].colour", sun.colour);
+        solarSystem.drawRing(ringShader);
+
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
         
         coronaShader.use();
         coronaShader.setMat4("projection", projection);

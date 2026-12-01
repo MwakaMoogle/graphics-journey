@@ -6,11 +6,14 @@
  * Resources: https://www.solarsystemscope.com/textures/
  */
 
+#include "Circle.hpp"
+#include "glm/ext/matrix_float4x4.hpp"
+#include "glm/ext/vector_float3.hpp"
 #include <SolarSystem.hpp>
 #include <cstdio>
 #include <utility>
 
-SolarSystem::SolarSystem(Sphere* sharedSphere) : sunCorona(sharedSphere) {
+SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle) : sunCorona(sharedSphere) {
     // 0: Sun (parentIndex = -1, orbits origin)
     addBody("Sun", sharedSphere, -1, {254, 211, 60}, 4.0f, 0.0f, 0.0f, 0.0f, 0.15f, "../assets/textures/2k_sun.jpg");
 
@@ -30,6 +33,13 @@ SolarSystem::SolarSystem(Sphere* sharedSphere) : sunCorona(sharedSphere) {
     
     // 9:  Moon orbiting Eath (parentIndex = 3)
     addBody("Moon", sharedSphere, 3, {207, 234, 233}, 0.27f, 4.0f, 2.2f, 2.5f, 1.0f, "../assets/textures/2k_moon.jpg");
+
+    // Saturn's Ring
+    saturnRing.geometry = sharedCircle;
+    saturnRing.transform.scale = glm::vec3(2.2f);
+    saturnRing.transform.rotation.z = 26.f;
+    saturnRing.texture.load("../assets/textures/2k_saturn_ring_alpha.png", false, true);
+    saturnRing.parentIndex = 6;
 }
 
 // Adds the body's attributes to the bodies vector
@@ -44,7 +54,7 @@ void SolarSystem::addBody(const std::string &name, Sphere *sphere, int parentInd
     p.orbitalSpeed = orbitalSpeed;
     p.rotationSpeed = rotationSpeed;
     if (!texturePath.empty()) {
-        p.diffuseTexture.load(texturePath, false);
+        p.diffuseTexture.load(texturePath);
     }
     
     bodies.push_back({name, std::move(p), parentIndex});
@@ -59,6 +69,7 @@ void SolarSystem::update(float scaledDelta) {
         entry.planet.update(scaledDelta, parentPos);
     }
     sunCorona.update(scaledDelta, getSunPosition());
+    saturnRing.transform.position = bodies[saturnRing.parentIndex].planet.transform.position;
 }
 
 // Draw the Sun
@@ -78,6 +89,25 @@ void SolarSystem::drawPlanets(Shader &phongShader) {
 // Draws the Corona
 void SolarSystem::drawCorona(Shader &coronaShader) {
     sunCorona.draw(coronaShader);
+}
+
+void SolarSystem::drawRing(Shader &ringShader) {
+    // uniform vec3 objectColour;
+    // uniform sampler2D diffuseMap;
+    // uniform bool useTexture;
+    
+    glm::mat4 model = saturnRing.transform.getModelMatrix(); 
+    ringShader.setMat4("model", model);
+    ringShader.setVec3("objectColour", saturnRing.colour);
+    if (saturnRing.texture.isLoaded()) {
+        saturnRing.texture.bind();
+        ringShader.setBool("useTexture", true);
+        ringShader.setInt("diffuseMap", 0);
+    } else {
+        ringShader.setBool("useTexture", false);
+    }
+ 
+    saturnRing.geometry->draw();
 }
 
 // Gets the suns posisiton
