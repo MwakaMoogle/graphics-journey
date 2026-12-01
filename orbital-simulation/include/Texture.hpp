@@ -8,6 +8,11 @@
 #ifndef TEXTURE_H
 #define TEXTURE_H
 
+/*
+ *
+ *Resources: https://learnopengl.com/code_viewer_gh.php?code=src/6.pbr/1.1.lighting/lighting.cpp - loadTexture()
+ */
+
 #include <glad/glad.h>
 #include <string>
 
