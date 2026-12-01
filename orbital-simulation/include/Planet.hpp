@@ -13,10 +13,12 @@
 #include <Transform.hpp>
 #include <Sphere.hpp>
 #include <Shader.hpp>
+#include <Texture.hpp>
 
 class Planet {
     public:
         Transform transform;
+        Texture diffuseTexture;
         glm::vec3 colour = glm::vec3(1.0f); // Default to white
         float shininess = 32.0f; // Defualt
         float rotationSpeed;

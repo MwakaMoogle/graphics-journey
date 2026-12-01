@@ -1,6 +1,5 @@
 #include "Shader.hpp"
 #include <Texture.hpp>
-#include <cstdio>
 #include <iostream>
 #include <ostream>
 
@@ -17,6 +16,33 @@ Texture::Texture(const std::string& fPath, bool flip) : ID(0), width(0), height(
 Texture::~Texture() {
     destroy();
 }
+
+// Safety 
+Texture::Texture(Texture&& other) noexcept : ID(other.ID), width(other.width), height(other.height), nrChannels(other.nrChannels) {
+    // Nullify the previous object by setting everything to 0
+    other.ID = 0;
+    other.width = 0;
+    other.height = 0;
+    other.nrChannels = 0;
+}
+
+Texture& Texture::operator=(Texture &&other) noexcept {
+    if (this != &other) {
+        destroy();
+
+        ID =  other.ID;
+        width = other.width;
+        height = other.height;
+        nrChannels = other.nrChannels;
+
+        other.ID = 0;
+        other.width = 0;
+        other.height = 0;
+        other.nrChannels = 0;
+    }
+    return *this;
+}
+
 
 // Methods
 
@@ -64,5 +90,19 @@ bool Texture::load(const std::string& fPath, bool flip) {
     stbi_image_free(data);
     glBindTexture(GL_TEXTURE_2D, 0);
     return true;
-
 }
+
+unsigned int Texture::getTextureID() const {
+    return ID;
+}
+
+bool Texture::isLoaded() const {
+    return ID != 0;
+}
+
+void Texture::destroy() {
+    if (Texture::isLoaded()) {
+        glDeleteTextures(1, &ID);
+        ID = 0;
+    }
+}   

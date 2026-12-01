@@ -6,6 +6,7 @@
  */
 
 #include <SolarSystem.hpp>
+#include <utility>
 
 SolarSystem::SolarSystem(Sphere* sharedSphere) : sunCorona(sharedSphere) {
     // 0: Sun (parentIndex = -1, orbits origin)
@@ -41,7 +42,7 @@ void SolarSystem::addBody(const std::string &name, Sphere *sphere, int parentInd
     p.orbitalSpeed = orbitalSpeed;
     p.rotationSpeed = rotationSpeed;
     
-    bodies.push_back({name, p, parentIndex});
+    bodies.push_back({name, std::move(p), parentIndex});
 }
 
 // Updates the whole solarsytem on the screen 
