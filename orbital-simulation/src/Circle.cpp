@@ -94,5 +94,12 @@ Circle::Circle(unsigned int segmants, float innerRadius, float outerRadius) {
     // Attrbute 3: Position 
     glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, stride, (void*)(10 *sizeof(float)));
     glEnableVertexAttribArray(3);
+    
+    glBindVertexArray(0);
+}
 
+void Circle::draw() const{
+    glBindVertexArray(VAO);
+    glDrawElements(GL_TRIANGLE_STRIP, indexCount, GL_UNSIGNED_INT, 0);
+    glBindVertexArray(0);
 }
