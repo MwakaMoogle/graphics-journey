@@ -15,6 +15,8 @@ in vec2 fragTexCoords;
 // Materrial Varaibles
 uniform vec3 objectColour;
 uniform float shininess;
+uniform sampler2D diffuseMap;
+uniform bool useTexture;
 
 // Light variables
 struct PointLight {
@@ -33,18 +35,26 @@ void main(){
     vec3 viewDir = normalize(viewPos - fragPos);
     float ambientStrength = 0.1;
     float specularStrength = 0.5;
+    vec3 baseColour;
 
-    vec3 totalLight = vec3(0.0);
+    // Pick sampled Texture colour or fall back to flat object colour
+    if (useTexture) {
+        baseColour = texture(diffuseMap, fragTexCoords).rgb;
+    } else {
+        baseColour = objectColour;
+    }
+
+    vec3 result = vec3(0.0);
 
     // Loop through however many lights are currently active
     for (int i = 0; i < numLights; i++) {
         // Ambient
-        vec3 ambient = ambientStrength * lights[i].colour;
+        vec3 ambient = ambientStrength * lights[i].colour * baseColour;
 
         // Diffuse
         vec3 lightDir = normalize(lights[i].position - fragPos);
         float diff = max(dot(norm, lightDir), 0.0);
-        vec3 diffuse = diff * lights[i].colour;
+        vec3 diffuse = diff * lights[i].colour * baseColour;
 
         // Specular
         vec3 reflectDir = reflect(-lightDir, norm);
@@ -52,9 +62,7 @@ void main(){
         vec3 specular = specularStrength * spec * lights[i].colour;
 
         // Accumulate
-        totalLight += (ambient + diffuse + specular);
+        result += (ambient + diffuse + specular);
     }
-    // Combine all three components
-    vec3 result = totalLight * objectColour;
     fragColour = vec4(result, 1.0);
 }

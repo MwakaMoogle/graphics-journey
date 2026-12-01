@@ -103,7 +103,7 @@ int main() {
         // Camera/View and Projection Matrices
         glm::mat4 projection = glm::perspective(glm::radians(45.0f), (float)scr_width / (float)scr_height, 0.1f, 100.0f);
         glm::mat4 view = camera.getViewMatrix();
-        
+    
         // Draw unlit objects
         starShader.use(); 
         starShader.setMat4("projection", projection);
@@ -126,7 +126,7 @@ int main() {
         glEnable(GL_BLEND);                 // Turn blending on
         glBlendFunc(GL_SRC_ALPHA, GL_ONE);
         glDepthMask(GL_FALSE);              // Disable depth writing
-
+        
         coronaShader.use();
         coronaShader.setMat4("projection", projection);
         coronaShader.setMat4("view", view);

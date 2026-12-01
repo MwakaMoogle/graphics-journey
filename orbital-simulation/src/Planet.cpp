@@ -14,6 +14,14 @@ void Planet::draw(const Shader& shader) const {
     shader.setMat4("model", model);
     shader.setVec3("objectColour", this->colour);
     shader.setFloat("shininess", this->shininess);
+    
+    if (diffuseTexture.isLoaded()) {
+        diffuseTexture.bind();
+        shader.setBool("useTexture", true);
+        shader.setInt("diffuseMap", 0);
+    } else {
+        shader.setBool("useTexture", false);
+    }
     sphere->draw();
 };
 

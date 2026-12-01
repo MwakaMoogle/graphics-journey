@@ -25,4 +25,5 @@ void main() {
 
     fragPos = vec3(model * vec4(pos, 1.0)); // 3D world postion    
     fragNormal = mat3(transpose(inverse(model))) * normal; // Normal Vector
+    fragTexCoords = texCoords; // Pass UVs to fragment shader
 }

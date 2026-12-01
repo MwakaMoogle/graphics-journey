@@ -41,7 +41,7 @@ class Texture {
 
         // Methods
         bool load(const std::string& fPath, bool flip = true);
-        void bind(unsigned int texSlot = 0);
+        void bind(unsigned int slot = 0) const;
         unsigned int getTextureID() const;
         bool isLoaded() const;
         void destroy();

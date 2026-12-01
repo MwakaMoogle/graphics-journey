@@ -11,9 +11,11 @@
 layout (location = 0) in vec3 pos;
 layout (location = 1) in vec4 colour;
 layout (location = 2) in vec3 normal;
+layout (location = 3) in vec2 texCoords;
 
 out vec3 fragPos;
 out vec3 fragNormal;
+out vec2 fragTexCoords;
 
 // Matricies for 3d transformation
 uniform mat4 model;
@@ -25,4 +27,5 @@ void main() {
     
     fragPos = vec3(model * vec4(pos, 1.0));
     fragNormal = mat3(transpose(inverse(model))) * normal;
+    fragTexCoords = texCoords;
 }

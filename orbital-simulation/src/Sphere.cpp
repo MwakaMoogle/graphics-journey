@@ -40,7 +40,7 @@ Sphere::Sphere(unsigned int xSegments, unsigned int ySegments) {
             float xPos = std::cos(xSegment * 2.0f * PI) * std::sin(ySegment * PI);
             float yPos = std::cos(ySegment * PI);
             float zPos = std::sin(xSegment * 2.0f * PI) * std::sin(ySegment * PI);
-            float u = xSegment;
+            float u = -xSegment;
             float v = ySegment;
 
             // Position (Location 0)
@@ -125,6 +125,7 @@ Sphere::Sphere(unsigned int xSegments, unsigned int ySegments) {
 
     // Attribute 3: Texture Coordinates
     glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, stride,  (void*)(10 * sizeof(float)));
+    glEnableVertexAttribArray(3);
 
     // Unbind VAO to prevent accidental tampering later
     glBindVertexArray(0);

@@ -1,5 +1,6 @@
-#include "Shader.hpp"
+#include <Shader.hpp>
 #include <Texture.hpp>
+#include <cstdio>
 #include <iostream>
 #include <ostream>
 
@@ -61,6 +62,8 @@ bool Texture::load(const std::string& fPath, bool flip) {
     if (data == nullptr) {
         std::cerr << "ERROR::TEXTURE_LOADING_ERROR\n" << fPath << "\n" << stbi_failure_reason() << ERROR_LINE << std::endl;
         return false;
+    } else {
+        printf("SUCCESS::LOADED_TEXTRUE: %s\n", fPath.c_str()); 
     }
 
     // Map channel count to OpenGl format
@@ -72,6 +75,9 @@ bool Texture::load(const std::string& fPath, bool flip) {
     } else if (nrChannels == 4) {
         format = GL_RGBA;
     }
+
+    printf("Width: %d, Height: %d, nrChannles: %d\n", width, height, nrChannels);
+    
 
     // Generate and bind the GPU texture
     glGenTextures(1, &ID);
@@ -85,11 +91,17 @@ bool Texture::load(const std::string& fPath, bool flip) {
 
     // Upload pixel data and build minmaps 
     glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format,  GL_UNSIGNED_BYTE, data);
+    glGenerateMipmap(GL_TEXTURE_2D);
 
     // Clean up
     stbi_image_free(data);
     glBindTexture(GL_TEXTURE_2D, 0);
     return true;
+}
+
+void Texture::bind(unsigned int slot) const {
+    glActiveTexture(GL_TEXTURE0 + slot);
+    glBindTexture(GL_TEXTURE_2D, ID);
 }
 
 unsigned int Texture::getTextureID() const {
@@ -102,6 +114,7 @@ bool Texture::isLoaded() const {
 
 void Texture::destroy() {
     if (Texture::isLoaded()) {
+        printf("Texture Destroyed ID: %d\n", ID);
         glDeleteTextures(1, &ID);
         ID = 0;
     }
