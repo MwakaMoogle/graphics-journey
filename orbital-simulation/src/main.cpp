@@ -19,6 +19,7 @@
 #include <Camera.hpp>
 #include <Light.hpp>
 #include <SolarSystem.hpp>
+#include <Skybox.hpp>
 
 #include <glm/glm.hpp>
 
@@ -69,12 +70,25 @@ int main() {
     Shader starShader("../assets/shaders/star.vert", "../assets/shaders/star.frag");
     Shader coronaShader("../assets/shaders/corona.vert", "../assets/shaders/corona.frag");
     Shader ringShader("../assets/shaders/phong.vert", "../assets/shaders/ring.frag");
+    Shader skyboxShader("../assets/shaders/skybox.vert", "../assets/shaders/skybox.frag");
     PointLight sun;
     
     // Initialise Solar System
     Sphere sphereGeometry(64, 64);
     Circle ringGeometry(64, 1.2f, 2.3f);
     SolarSystem solarSystem(&sphereGeometry, &ringGeometry);
+
+    // SKybox
+    // https://jaxry.github.io/panorama-to-cubemap/
+    std::vector<std::string> skyboxFaces = {
+        "../assets/textures/skybox/px.png",
+        "../assets/textures/skybox/nx.png",
+        "../assets/textures/skybox/py.png",
+        "../assets/textures/skybox/ny.png",
+        "../assets/textures/skybox/pz.png",
+        "../assets/textures/skybox/nz.png"
+    };
+    Skybox skybox(skyboxFaces);
 
     // Enable Depth Testing
     glEnable(GL_DEPTH_TEST);
@@ -106,6 +120,7 @@ int main() {
         // Camera/View and Projection Matrices
         glm::mat4 projection = glm::perspective(glm::radians(45.0f), (float)scr_width / (float)scr_height, 0.1f, 100.0f);
         glm::mat4 view = camera.getViewMatrix();
+        glm::mat4 skyboxView = glm::mat4(glm::mat3(view));
     
         // Draw unlit objects
         starShader.use(); 
@@ -124,6 +139,13 @@ int main() {
         phongShader.setVec3("lights[0].colour", sun.colour);
         solarSystem.drawPlanets(phongShader);
 
+        // Skybox
+        glDepthFunc(GL_LEQUAL);
+        skyboxShader.use();
+        skyboxShader.setMat4("view", skyboxView);
+        skyboxShader.setMat4("projection", projection);
+        skybox.draw(skyboxShader);
+        glDepthFunc(GL_LESS);
         
         // Draw transparent objects
         glEnable(GL_BLEND);                 // Turn blending on
