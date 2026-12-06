@@ -7,10 +7,6 @@
  *              rendering pipeline for the orbital simulation
  */
 
-#include "glm/ext/matrix_transform.hpp"
-#include "glm/ext/vector_float3.hpp"
-#include <Circle.hpp>
-#include <Model.hpp>
 #include <cstdio>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
@@ -23,6 +19,10 @@
 #include <Light.hpp>
 #include <SolarSystem.hpp>
 #include <Skybox.hpp>
+#include <Circle.hpp>
+#include <Model.hpp>
+#include <AsteroidBelt.hpp>
+
 
 #include <glm/glm.hpp>
 
@@ -74,10 +74,11 @@ int main() {
     Shader coronaShader("../assets/shaders/corona.vert", "../assets/shaders/corona.frag");
     Shader ringShader("../assets/shaders/phong.vert", "../assets/shaders/ring.frag");
     Shader skyboxShader("../assets/shaders/skybox.vert", "../assets/shaders/skybox.frag");
-    Shader modelShader("../assets/shaders/model.vert", "../assets/shaders/phong.frag");
+    Shader asteroidShader("../assets/shaders/asteroid.vert", "../assets/shaders/phong.frag");
 
     // Load Models
-    Model rockModel("../assets/models/rock/rock.obj"); 
+    Model rockModel("../assets/models/rock/rock_low.obj"); 
+    
     
     // Lights
     PointLight sun;
@@ -86,7 +87,7 @@ int main() {
     // Initialise Solar System
     Sphere sphereGeometry(64, 64);
     Circle ringGeometry(64, 1.2f, 2.3f);
-    SolarSystem solarSystem(&sphereGeometry, &ringGeometry);
+    SolarSystem solarSystem(&sphereGeometry, &ringGeometry, rockModel);
 
     // SKybox
     // https://jaxry.github.io/panorama-to-cubemap/
@@ -102,6 +103,7 @@ int main() {
 
     // Enable Depth Testing
     glEnable(GL_DEPTH_TEST);
+    
 
     // Render loop
     while (!glfwWindowShouldClose(window)) {
@@ -119,7 +121,8 @@ int main() {
         // Clear screen 
         glClearColor(0.05f, 0.05f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
+        
+        glEnable(GL_CULL_FACE);
         // Update
         float scaledDelta = deltaTime * simulationSpeed;
         solarSystem.update(scaledDelta);
@@ -128,7 +131,7 @@ int main() {
         sun.colour = sunLight;
         
         // Camera/View and Projection Matrices
-        glm::mat4 projection = glm::perspective(glm::radians(45.0f), (float)scr_width / (float)scr_height, 0.1f, 100.0f);
+        glm::mat4 projection = glm::perspective(glm::radians(45.0f), (float)scr_width / (float)scr_height, 0.1f, 300.0f);
         glm::mat4 view = camera.getViewMatrix();
         glm::mat4 skyboxView = glm::mat4(glm::mat3(view));
     
@@ -149,19 +152,16 @@ int main() {
         phongShader.setVec3("lights[0].colour", sun.colour);
         solarSystem.drawPlanets(phongShader);
 
-        modelShader.use();
-        modelShader.setMat4("projection", projection);
-        modelShader.setMat4("view", view);
-        modelShader.setVec3("viewPos", camera.position);
-        modelShader.setFloat("shininess", 16.0f);
-        modelShader.setVec3("objectColour", glm::vec3(0.6f, 0.55f, 0.5f));
-        modelShader.setInt("numLights", 1);
-        modelShader.setVec3("lights[0].position", sun.position);
-        modelShader.setVec3("lights[0].colour", sun.colour);
-
-        glm::mat4 rockMat = glm::translate(glm::mat4(1.0f), glm::vec3(10.0f, 0.0f, 0.0f));
-        modelShader.setMat4("model", rockMat);
-        rockModel.draw(modelShader);
+        asteroidShader.use();
+        asteroidShader.setMat4("projection", projection);
+        asteroidShader.setMat4("view", view);
+        asteroidShader.setVec3("viewPos", camera.position);
+        asteroidShader.setInt("numLights", 1);
+        asteroidShader.setVec3("lights[0].position", sun.position);
+        asteroidShader.setVec3("lights[0].colour", sun.colour);
+        solarSystem.drawAsteroidBelt(asteroidShader);
+        
+        glDisable(GL_CULL_FACE);
 
         // Skybox
         glDepthFunc(GL_LEQUAL);

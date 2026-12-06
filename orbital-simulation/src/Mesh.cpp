@@ -78,3 +78,10 @@ void Mesh::destroy() {
     if (EBO != 0) glDeleteBuffers(1, &EBO);
 }
 
+unsigned int Mesh::getIndexCount() const {
+    return indexCount;
+}
+
+unsigned int Mesh::getVAO() const {
+    return VAO;
+}

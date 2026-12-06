@@ -6,6 +6,7 @@
  * Resources: https://www.solarsystemscope.com/textures/
  */
 
+#include "AsteroidBelt.hpp"
 #include "Circle.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "glm/ext/vector_float3.hpp"
@@ -13,7 +14,8 @@
 #include <cstdio>
 #include <utility>
 
-SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle) : sunCorona(sharedSphere) {
+SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model& rockModel) : sunCorona(sharedSphere), asteroidBelt(rockModel, 3000, 23.75f, 2.5f, 0.05f)  {
+    
     // 0: Sun (parentIndex = -1, orbits origin)
     addBody("Sun", sharedSphere, -1, {254, 211, 60}, 4.0f, 0.0f, 0.0f, 0.0f, 0.15f, "../assets/textures/2k_sun.jpg");
 
@@ -70,6 +72,7 @@ void SolarSystem::update(float scaledDelta) {
     }
     sunCorona.update(scaledDelta, getSunPosition());
     saturnRing.transform.position = bodies[saturnRing.parentIndex].planet.transform.position;
+    asteroidBelt.update(scaledDelta);
 }
 
 // Draw the Sun
@@ -108,6 +111,12 @@ void SolarSystem::drawRing(Shader &ringShader) {
     }
  
     saturnRing.geometry->draw();
+}
+
+void SolarSystem::drawAsteroidBelt(Shader &asteroidShader) {
+    asteroidShader.setFloat("shininess", 4.0f);
+    asteroidShader.setVec3("objectColour", glm::vec3(1.0f));
+    asteroidBelt.draw(asteroidShader); 
 }
 
 // Gets the suns posisiton

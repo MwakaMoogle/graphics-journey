@@ -46,6 +46,7 @@ add_executable(orbital_engine
     src/Skybox.cpp
     src/Mesh.cpp
     src/Model.cpp
+    src/AsteroidBelt.cpp
 )
 
 if(MINGW)

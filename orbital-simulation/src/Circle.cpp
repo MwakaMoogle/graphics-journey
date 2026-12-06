@@ -1,7 +1,7 @@
 #include <Circle.hpp>
 #include <glad/glad.h>
 #include <vector>
-#include "cmath"
+#include <cmath>
 
 // https://stackoverflow.com/questions/5094992/c-drawing-a-2d-disk-in-opengl
 Circle::Circle(unsigned int segmants, float innerRadius, float outerRadius) {

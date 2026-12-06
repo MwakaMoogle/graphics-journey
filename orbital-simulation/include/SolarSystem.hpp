@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include "AsteroidBelt.hpp"
 #ifndef SOLARSYSTEM_H
 #define SOLARSYSTEM_H
 
@@ -41,7 +42,7 @@ struct Ring {
 class SolarSystem {
     public:
         // Constructor
-        SolarSystem(Sphere* sharedSphere, Circle* sharederRing);
+        SolarSystem(Sphere* sharedSphere, Circle* sharederRing, const Model& rockModel);
         
         // Methods
         void update(float scaledDelta);
@@ -49,6 +50,7 @@ class SolarSystem {
         void drawPlanets(Shader& phongShader);
         void drawCorona(Shader& coronaShader);
         void drawRing(Shader& ringShader);
+        void drawAsteroidBelt(Shader& asteroidShader);
 
         glm::vec3 getSunPosition() const;
         glm::vec3 getBodyPosition(const std::string& name) const;
@@ -57,6 +59,7 @@ class SolarSystem {
         std::vector<BodyEntry> bodies;
         Planet sunCorona;
         Ring saturnRing;
+        AsteroidBelt asteroidBelt;
 
         void addBody(const std::string& name, Sphere* sphere, int parentIndex, glm::vec3 rgb255,
                      float scale, float shininess, float orbitalRadius, float orbitalSpeed,

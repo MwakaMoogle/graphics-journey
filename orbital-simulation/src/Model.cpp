@@ -2,10 +2,10 @@
 #include <Model.hpp>
 #include <iostream>
 #include <vector>
+#include <unordered_map>
 
 #define TINYOBJLOADER_IMPLEMENTATION
 #include <tiny_obj_loader.h>
-
 
 Model::Model(const std::string& objPath) {
     loadModel(objPath);
@@ -30,13 +30,11 @@ void Model::loadModel(const std::string& objPath) {
     if (!err.empty()) std::cerr << "TINYOBJ ERR: " << err << std::endl;
     if (!ret) return;
 
-
-
     // Unpack shapes into mesh objects
     for (const auto& shape : shapes) {
-        std::vector<Vertex> verticies;
+        std::vector<Vertex> vertices;
         std::vector<unsigned int> indicies;
-
+        std::unordered_map<Vertex, unsigned int> uniqueVertices;
 
         for (const auto& index : shape.mesh.indices) {
             Vertex vertex{};
@@ -63,11 +61,14 @@ void Model::loadModel(const std::string& objPath) {
             }
         
             
-            verticies.push_back(vertex);
-            indicies.push_back(static_cast<unsigned int>(verticies.size() - 1));
+            if (uniqueVertices.count(vertex) == 0) {
+                uniqueVertices[vertex] = static_cast<unsigned int>(vertices.size());
+                vertices.push_back(vertex);
+            }
+            indicies.push_back(uniqueVertices[vertex]);
 
         }
-        meshes.emplace_back(verticies, indicies);
+        meshes.emplace_back(vertices, indicies);
     }
 
     std::cout << "Materials found: " << materials.size() << std::endl;
