@@ -44,6 +44,8 @@ add_executable(orbital_engine
     src/Texture.cpp
     src/Circle.cpp
     src/Skybox.cpp
+    src/Mesh.cpp
+    src/Model.cpp
 )
 
 if(MINGW)

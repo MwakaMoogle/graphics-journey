@@ -7,7 +7,10 @@
  *              rendering pipeline for the orbital simulation
  */
 
-#include "Circle.hpp"
+#include "glm/ext/matrix_transform.hpp"
+#include "glm/ext/vector_float3.hpp"
+#include <Circle.hpp>
+#include <Model.hpp>
 #include <cstdio>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
@@ -71,7 +74,14 @@ int main() {
     Shader coronaShader("../assets/shaders/corona.vert", "../assets/shaders/corona.frag");
     Shader ringShader("../assets/shaders/phong.vert", "../assets/shaders/ring.frag");
     Shader skyboxShader("../assets/shaders/skybox.vert", "../assets/shaders/skybox.frag");
+    Shader modelShader("../assets/shaders/model.vert", "../assets/shaders/phong.frag");
+
+    // Load Models
+    Model rockModel("../assets/models/rock/rock.obj"); 
+    
+    // Lights
     PointLight sun;
+
     
     // Initialise Solar System
     Sphere sphereGeometry(64, 64);
@@ -138,6 +148,20 @@ int main() {
         phongShader.setVec3("lights[0].position", sun.position);
         phongShader.setVec3("lights[0].colour", sun.colour);
         solarSystem.drawPlanets(phongShader);
+
+        modelShader.use();
+        modelShader.setMat4("projection", projection);
+        modelShader.setMat4("view", view);
+        modelShader.setVec3("viewPos", camera.position);
+        modelShader.setFloat("shininess", 16.0f);
+        modelShader.setVec3("objectColour", glm::vec3(0.6f, 0.55f, 0.5f));
+        modelShader.setInt("numLights", 1);
+        modelShader.setVec3("lights[0].position", sun.position);
+        modelShader.setVec3("lights[0].colour", sun.colour);
+
+        glm::mat4 rockMat = glm::translate(glm::mat4(1.0f), glm::vec3(10.0f, 0.0f, 0.0f));
+        modelShader.setMat4("model", rockMat);
+        rockModel.draw(modelShader);
 
         // Skybox
         glDepthFunc(GL_LEQUAL);
