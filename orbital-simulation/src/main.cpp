@@ -131,7 +131,7 @@ int main() {
         sun.colour = sunLight;
         
         // Camera/View and Projection Matrices
-        glm::mat4 projection = glm::perspective(glm::radians(45.0f), (float)scr_width / (float)scr_height, 0.1f, 300.0f);
+        glm::mat4 projection = glm::perspective(glm::radians(45.0f), (float)scr_width / (float)scr_height, 0.5f, 1500.0f);
         glm::mat4 view = camera.getViewMatrix();
         glm::mat4 skyboxView = glm::mat4(glm::mat3(view));
     

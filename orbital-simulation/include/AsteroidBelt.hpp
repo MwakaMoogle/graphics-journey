@@ -8,7 +8,7 @@ class AsteroidBelt {
         float orbitSpeed;
         
         // Construtor 
-        AsteroidBelt(const Model& rockModel, unsigned int instanceCount, float radius, float offset, float orbitSpeed);
+        AsteroidBelt(const Model& rockModel, unsigned int instanceCount, float radius, float offset, float orbitSpeed, float minScale, float maxScale);
         
         // Destructor
         ~AsteroidBelt();
@@ -22,7 +22,7 @@ class AsteroidBelt {
         const Model& rockModel;
 
         // Methods
-        void setUpMatricies(const Model& rockModel, unsigned int instanceCount, float radius, float offset, float orbitSpeed);
+        void setUpMatricies(const Model& rockModel, unsigned int instanceCount, float radius, float offset, float orbitSpeed, float minScale, float maxScale);
 };
 
 #endif

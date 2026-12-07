@@ -14,7 +14,8 @@ void Planet::draw(const Shader& shader) const {
     shader.setMat4("model", model);
     shader.setVec3("objectColour", this->colour);
     shader.setFloat("shininess", this->shininess);
-    
+    shader.setFloat("specularStrength", this->specularStrength);
+
     if (diffuseTexture.isLoaded()) {
         diffuseTexture.bind();
         shader.setBool("useTexture", true);

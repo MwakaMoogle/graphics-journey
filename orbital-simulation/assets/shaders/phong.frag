@@ -15,6 +15,7 @@ in vec2 fragTexCoords;
 // Materrial Varaibles
 uniform vec3 objectColour;
 uniform float shininess;
+uniform float specularStrength;
 uniform sampler2D diffuseMap;
 uniform bool useTexture;
 
@@ -34,7 +35,6 @@ void main(){
     vec3 norm = normalize(fragNormal);
     vec3 viewDir = normalize(viewPos - fragPos);
     float ambientStrength = 0.1;
-    float specularStrength = 0.5;
     vec3 baseColour;
 
     // Pick sampled Texture colour or fall back to flat object colour

@@ -9,26 +9,26 @@
 
 const float PI = 3.14159265359f;
 
-AsteroidBelt::AsteroidBelt(const Model& rockModel, unsigned int instanceCount, float radius, float offset, float orbitSpeed) : 
+AsteroidBelt::AsteroidBelt(const Model& rockModel, unsigned int instanceCount, float radius, float offset, float orbitSpeed, float minScale, float maxScale) : 
     rockModel(rockModel),
     orbitSpeed(orbitSpeed),
     instanceCount(instanceCount) {
-    setUpMatricies(rockModel, instanceCount, radius, offset, orbitSpeed);
+    setUpMatricies(rockModel, instanceCount, radius, offset, orbitSpeed, minScale, maxScale);
 }
 
 AsteroidBelt::~AsteroidBelt() {
     if (instanceVBO != 0) glDeleteBuffers(1, &instanceVBO);
 }
 
-void AsteroidBelt::setUpMatricies(const Model& rockModel, unsigned int instanceCount, float radius, float offset, float orbitSpeed) {
+void AsteroidBelt::setUpMatricies(const Model& rockModel, unsigned int instanceCount, float radius, float offset, float orbitSpeed, float minScale, float maxScale) {
     std::vector<glm::mat4> asteroids(instanceCount);
 
     // Randomise asteroid position, roation and scale
     std::mt19937 rng(42);
-    std::uniform_real_distribution<float> angleDist(0.0f, 2 * PI);
-    std::uniform_real_distribution<float> radialDist(-offset, offset);
-    std::uniform_real_distribution<float> heightDist(-offset * 0.25f, offset * 0.25f);
-    std::uniform_real_distribution<float> scaleDist(0.025f, 0.1f);
+    std::uniform_real_distribution<float> angleDist(0.0f, 2.0f * PI);
+    std::normal_distribution<float> radialDist(0.0f, offset * 0.35f);
+    std::normal_distribution<float> heightDist(0.0f, offset * 0.08f);
+    std::uniform_real_distribution<float> scaleDist(minScale, maxScale);
 
     for (unsigned int i = 0; i < instanceCount; i++) {
        float theta = angleDist(rng);
@@ -42,7 +42,8 @@ void AsteroidBelt::setUpMatricies(const Model& rockModel, unsigned int instanceC
        t.position = glm::vec3(x, y, z);
        t.rotation = glm::vec3(angleDist(rng), angleDist(rng), angleDist(rng));
 
-       float s = scaleDist(rng);
+       float u = scaleDist(rng);
+       float s = minScale + std::pow(u, 3.5f) * (maxScale - minScale);
        t.scale = glm::vec3(s);
 
        asteroids[i] = t.getModelMatrix();

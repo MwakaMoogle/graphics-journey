@@ -1,8 +1,9 @@
 /*
- * AI Use: I used AI to come up with the scale to use for the solar system. As having a
- *         realistic scale would make everything to small for the screen.I took the values
- *         it gave me for the Planet's attributes created each body matching them. It uses
- *         compressed logarithmic scalling.
+ * AI Use: I used AI to design the power-law scaling model for the solar system,
+ *         since a true 1:1 scale would make planets too small to see and cause
+ *         depth-buffer precision issues. Real astronomical values (Earth radii
+ *         and AU) are compressed via power functions (scaleRadius and scaleOrbit)
+ *         to preserve relative proportions while keeping the scene navigable.
  * Resources: https://www.solarsystemscope.com/textures/
  */
 
@@ -14,31 +15,72 @@
 #include <cstdio>
 #include <utility>
 
-SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model& rockModel) : sunCorona(sharedSphere), asteroidBelt(rockModel, 3000, 23.75f, 2.5f, 0.05f)  {
+
+// Asteroid Belts
+const float minScale1 = 0.0075f;
+const float maxScale1 = 0.2f;
+
+SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model& rockModel) : sunCorona(sharedSphere), asteroidBelt(rockModel, 30000, scaleOrbit(2.70f), 10.0f, 0.04f, minScale1, maxScale1)  {
+
+    // Sun (109.2 Earth radii, 0 AU)
+    const float sunScale      = scaleRadius(109.2f);
+    const float sunOrbit      = scaleOrbit(0.0f);
+
+    // Inner Planets
+    const float mercuryScale  = scaleRadius(0.383f);
+    const float mercuryOrbit  = scaleOrbit(0.39f);
+
+    const float venusScale    = scaleRadius(0.949f);
+    const float venusOrbit    = scaleOrbit(0.72f);
+
+    const float earthScale    = scaleRadius(1.000f);
+    const float earthOrbit    = scaleOrbit(1.00f);
+
+    const float marsScale     = scaleRadius(0.532f);
+    const float marsOrbit     = scaleOrbit(1.52f);
+
+    // Outer Planets
+    const float jupiterScale  = scaleRadius(11.21f);
+    const float jupiterOrbit  = scaleOrbit(5.20f);
+
+    const float saturnScale   = scaleRadius(9.45f);
+    const float saturnOrbit   = scaleOrbit(9.58f);
+
+    const float uranusScale   = scaleRadius(4.01f);
+    const float uranusOrbit   = scaleOrbit(19.20f);
+
+    const float neptuneScale  = scaleRadius(3.88f);
+    const float neptuneOrbit  = scaleOrbit(30.05f);
+
+    // Moon (local orbit around Earth, skips AU scaling)
+    const float moonScale     = scaleRadius(0.273f);
+    const float moonOrbit     = 3.0f;
+    
+
     
     // 0: Sun (parentIndex = -1, orbits origin)
-    addBody("Sun", sharedSphere, -1, {254, 211, 60}, 4.0f, 0.0f, 0.0f, 0.0f, 0.15f, "../assets/textures/2k_sun.jpg");
+    addBody("Sun", sharedSphere, -1, {254, 211, 60}, sunScale, 0.0f, sunOrbit, 0.0f, 0.15f, "../assets/textures/2k_sun.jpg");
 
     // Sun Corona (scales with Sun)
     sunCorona.colour = normaliseRGB({232, 86, 7});
-    sunCorona.transform.scale = glm::vec3(4.0f * 1.25);
+    sunCorona.transform.scale = glm::vec3(sunScale * 1.25f);
 
     // 1-8:  Add the the planets orbiting the Sun (parentIndex = 0)
-    addBody("Mercury", sharedSphere, 0, {169, 169, 169}, 0.38f, 8.0f, 7.0f, 1.6f, 0.1f, "../assets/textures/2k_mercury.jpg");
-    addBody("Venus", sharedSphere, 0, {227, 187, 118}, 0.95f, 16.0f, 10.0f, 1.15f, -0.08f, "../assets/textures/2k_venus_atmosphere.jpg");
-    addBody("Earth", sharedSphere, 0, {40, 122, 184}, 1.0f, 64.0f, 14.0f, 0.8f, 1.6f, "../assets/textures/2k_earth_daymap.jpg");
-    addBody("Mars", sharedSphere, 0, {193, 68, 14}, 0.53f, 12.0f, 18.5f, 0.6f, 0.95f, "../assets/textures/2k_mars.jpg");
-    addBody("Jupiter", sharedSphere, 0, {216, 202, 157}, 2.6f, 16.0f, 29.0f, 0.35f, 2.2f, "../assets/textures/2k_jupiter.jpg");
-    addBody("Saturn", sharedSphere, 0, {234, 214, 184}, 2.2f, 16.0f, 39.0f, 0.25f, 2.0f, "../assets/textures/2k_saturn.jpg");
-    addBody("Uranus", sharedSphere, 0, {175, 221, 229}, 1.45f, 32.0f, 48.0f, 0.18f, -1.4f, "../assets/textures/2k_uranus.jpg");
-    addBody("Neptune", sharedSphere, 0, {63, 84, 186}, 1.4f, 32.0f, 56.0f, 0.14f, 1.5f, "../assets/textures/2k_neptune.jpg");
+    addBody("Mercury", sharedSphere, 0, {169, 169, 169}, mercuryScale, 8.0f, mercuryOrbit, 1.6f, 0.1f, "../assets/textures/2k_mercury.jpg");
+    addBody("Venus", sharedSphere, 0, {227, 187, 118}, venusScale, 16.0f, venusOrbit, 1.15f, -0.08f, "../assets/textures/2k_venus_atmosphere.jpg");
+    addBody("Earth", sharedSphere, 0, {40, 122, 184}, earthScale, 64.0f, earthOrbit, 0.8f, 1.6f, "../assets/textures/2k_earth_daymap.jpg");
+    addBody("Mars", sharedSphere, 0, {193, 68, 14}, marsScale, 12.0f, marsOrbit, 0.6f, 0.95f, "../assets/textures/2k_mars.jpg");
+    addBody("Jupiter", sharedSphere, 0, {216, 202, 157}, jupiterScale, 16.0f, jupiterOrbit, 0.35f, 2.2f, "../assets/textures/2k_jupiter.jpg");
+    addBody("Saturn", sharedSphere, 0, {234, 214, 184}, saturnScale, 16.0f, saturnOrbit, 0.25f, 2.0f, "../assets/textures/2k_saturn.jpg");
+    addBody("Uranus", sharedSphere, 0, {175, 221, 229}, uranusScale, 32.0f, uranusOrbit, 0.18f, -1.4f, "../assets/textures/2k_uranus.jpg");
+    addBody("Neptune", sharedSphere, 0, {63, 84, 186}, neptuneScale, 32.0f, neptuneOrbit, 0.14f, 1.5f, "../assets/textures/2k_neptune.jpg");
     
     // 9:  Moon orbiting Eath (parentIndex = 3)
-    addBody("Moon", sharedSphere, 3, {207, 234, 233}, 0.27f, 4.0f, 2.2f, 2.5f, 1.0f, "../assets/textures/2k_moon.jpg");
+    addBody("Moon", sharedSphere, 3, {207, 234, 233}, moonScale, 4.0f, moonOrbit, 2.5f, 1.0f, "../assets/textures/2k_moon.jpg");
 
     // Saturn's Ring
     saturnRing.geometry = sharedCircle;
-    saturnRing.transform.scale = glm::vec3(2.2f);
+    saturnRing.transform.scale = glm::vec3(saturnScale);
     saturnRing.transform.rotation.z = 26.f;
     saturnRing.texture.load("../assets/textures/2k_saturn_ring_alpha.png", false, true);
     saturnRing.parentIndex = 6;
@@ -116,6 +158,7 @@ void SolarSystem::drawRing(Shader &ringShader) {
 void SolarSystem::drawAsteroidBelt(Shader &asteroidShader) {
     asteroidShader.setFloat("shininess", 4.0f);
     asteroidShader.setVec3("objectColour", glm::vec3(1.0f));
+    asteroidShader.setFloat("specularStrength", 0.05f);
     asteroidBelt.draw(asteroidShader); 
 }
 
@@ -138,3 +181,11 @@ glm::vec3 SolarSystem::normaliseRGB(glm::vec3 rgb) {
     return rgb / 255.0f;
 }
 
+float SolarSystem::scaleRadius(float earthRadii) {
+    return std::pow(earthRadii, 0.6f);
+}
+
+float SolarSystem::scaleOrbit(float au) {
+    if (au <= 0.0f) return 0.0f;
+    return 18.0f + 28.0f * std::pow(au, 0.65f);
+}

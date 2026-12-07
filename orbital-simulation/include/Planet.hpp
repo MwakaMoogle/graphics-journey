@@ -21,6 +21,7 @@ class Planet {
         Texture diffuseTexture;
         glm::vec3 colour = glm::vec3(1.0f); // Default to white
         float shininess = 32.0f; // Defualt
+        float specularStrength = 0.5f;
         float rotationSpeed;
         float orbitalAngle;
         float orbitalRadius;
