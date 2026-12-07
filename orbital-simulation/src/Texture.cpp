@@ -64,7 +64,7 @@ bool Texture::load(const std::string& fPath, bool flip, bool clampToEdge) {
         std::cerr << "ERROR::TEXTURE_LOADING_ERROR\n" << fPath << "\n" << stbi_failure_reason() << ERROR_LINE << std::endl;
         return false;
     } else {
-        printf("SUCCESS::LOADED_TEXTRUE: %s\n", fPath.c_str()); 
+        printf("SUCCESS::LOADED_TEXTURE: %s\n", fPath.c_str()); 
     }
 
     // Map channel count to OpenGl format
@@ -77,7 +77,7 @@ bool Texture::load(const std::string& fPath, bool flip, bool clampToEdge) {
         format = GL_RGBA;
     }
 
-    printf("Width: %d, Height: %d, nrChannles: %d\n", width, height, nrChannels);
+    printf("Width: %d, Height: %d, nrChannels: %d\n", width, height, nrChannels);
     
 
     // Generate and bind the GPU texture
