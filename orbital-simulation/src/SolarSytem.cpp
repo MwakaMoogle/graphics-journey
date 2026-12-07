@@ -17,10 +17,10 @@
 
 
 // Asteroid Belts
-const float minScale1 = 0.0075f;
-const float maxScale1 = 0.2f;
+const float minScale1 = 0.009f;
+const float maxScale1 = 0.5f;
 
-SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model& rockModel) : sunCorona(sharedSphere), asteroidBelt(rockModel, 30000, scaleOrbit(2.70f), 10.0f, 0.04f, minScale1, maxScale1)  {
+SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model& rockModel) : sunCorona(sharedSphere), asteroidBelt(rockModel, 80000, scaleOrbit(2.70f), 10.0f, 0.04f, minScale1, maxScale1)  {
 
     // Sun (109.2 Earth radii, 0 AU)
     const float sunScale      = scaleRadius(109.2f);
@@ -158,7 +158,7 @@ void SolarSystem::drawRing(Shader &ringShader) {
 void SolarSystem::drawAsteroidBelt(Shader &asteroidShader) {
     asteroidShader.setFloat("shininess", 4.0f);
     asteroidShader.setVec3("objectColour", glm::vec3(1.0f));
-    asteroidShader.setFloat("specularStrength", 0.05f);
+    asteroidShader.setFloat("specularStrength", 0.03f);
     asteroidBelt.draw(asteroidShader); 
 }
 
