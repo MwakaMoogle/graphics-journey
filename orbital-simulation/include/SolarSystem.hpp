@@ -19,8 +19,9 @@
 #include <Sphere.hpp>
 #include <Planet.hpp>
 #include <Shader.hpp>
-#include "Circle.hpp"
-#include "Transform.hpp"
+#include <Circle.hpp>
+#include <Transform.hpp>
+#include <OrbitLine.hpp>
 
 struct BodyEntry {
     std::string name;
@@ -48,6 +49,7 @@ class SolarSystem {
         void drawCorona(Shader& coronaShader);
         void drawRing(Shader& ringShader);
         void drawAsteroidBelt(Shader& asteroidShader);
+        void drawOrbitalLine(Shader& orbitalShader);
 
         glm::vec3 getSunPosition() const;
         glm::vec3 getBodyPosition(const std::string& name) const;
@@ -58,6 +60,7 @@ class SolarSystem {
         Planet sunCorona;
         std::vector<Ring> rings;
         AsteroidBelt asteroidBelt;
+        OrbitLine orbitLine;
         
         // Methods
         void addBody(const std::string& name, Sphere* sphere, int parentIndex, glm::vec3 rgb255,

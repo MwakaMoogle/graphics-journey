@@ -68,6 +68,9 @@ int currentBody = 0;
 int followBody = -1; // -1 = free camera
 glm::vec3 lastFollowedPos(0.0f);
 
+// Show orbits
+bool showOrbits = false;
+
 // Colours
 const glm::vec3 earthBlue = normaliseRGB(glm::vec3(40.0f, 122.0f, 184.0f));
 const glm::vec3 moonGrey = normaliseRGB(glm::vec3(207.0f, 234.0f, 233.0f));
@@ -199,7 +202,14 @@ int main() {
         glEnable(GL_BLEND);                 // Turn blending on
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         glDepthMask(GL_FALSE);              // Disable depth writing
-       
+        
+        if (showOrbits) {
+            orbitalShader.use();
+            orbitalShader.setMat4("projection", projection);
+            orbitalShader.setMat4("view", view);
+            solarSystem.drawOrbitalLine(orbitalShader);
+        }
+
         ringShader.use();
         ringShader.setMat4("projection", projection);
         ringShader.setMat4("view", view);
@@ -310,7 +320,14 @@ void processInput(GLFWwindow* window, SolarSystem* solarSystem) {
         currentBody = (currentBody + 1) % bodyNames.size();
     }
     tabWasPressed = tabIsPressed;
-    
+   
+    // toggle show orbits
+    static bool oWasPressed = false;
+    bool oIsPressed = glfwGetKey(window, GLFW_KEY_O) == GLFW_PRESS;
+    if (oIsPressed && !oWasPressed) {
+        showOrbits = !showOrbits;
+    }
+    oWasPressed = oIsPressed;
 
 
     // Time Scale Controls

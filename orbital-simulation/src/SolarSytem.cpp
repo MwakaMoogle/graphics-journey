@@ -11,6 +11,7 @@
 #include "AsteroidBelt.hpp"
 #include "Circle.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
+#include "glm/ext/matrix_transform.hpp"
 #include "glm/ext/vector_float3.hpp"
 #include "glm/trigonometric.hpp"
 #include <SolarSystem.hpp>
@@ -269,6 +270,21 @@ void SolarSystem::drawAsteroidBelt(Shader &asteroidShader) {
     asteroidShader.setVec3("objectColour", glm::vec3(1.0f));
     asteroidShader.setFloat("specularStrength", 0.03f);
     asteroidBelt.draw(asteroidShader); 
+}
+
+void SolarSystem::drawOrbitalLine(Shader &orbitalShader) {
+    for (size_t i = 1; i < bodies.size(); i++) {
+        glm::vec3 centre = (bodies[i].parentIndex >= 0)
+            ? bodies[bodies[i].parentIndex].planet.transform.position
+            : glm::vec3(0.0f);
+
+        glm::mat4 model = glm::mat4(1.0f);
+        model = glm::translate(model, centre);
+        model = glm::scale(model, glm::vec3(bodies[i].planet.orbitalRadius));
+
+        orbitalShader.setMat4("model", model);
+        orbitalShader.setVec4("objectColour", glm::vec4(0.6f, 0.7f, 0.9f, 0.25f));
+    }
 }
 
 // Gets the suns posisiton
