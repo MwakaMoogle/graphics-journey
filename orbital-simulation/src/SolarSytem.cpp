@@ -284,6 +284,7 @@ void SolarSystem::drawOrbitalLine(Shader &orbitalShader) {
 
         orbitalShader.setMat4("model", model);
         orbitalShader.setVec4("objectColour", glm::vec4(0.6f, 0.7f, 0.9f, 0.25f));
+        orbitLine.draw();
     }
 }
 

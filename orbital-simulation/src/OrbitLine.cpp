@@ -12,9 +12,7 @@ OrbitLine::OrbitLine() {
         orbitVerts.push_back(0.0f);
         orbitVerts.push_back(std::sin(theta));
     }
-}
 
-void OrbitLine::draw() {
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
 
@@ -26,5 +24,11 @@ void OrbitLine::draw() {
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
 
+    glBindVertexArray(0);
+}
+
+void OrbitLine::draw() {
+    glBindVertexArray(VAO);
+    glDrawArrays(GL_LINE_LOOP, 0, segments);
     glBindVertexArray(0);
 } 

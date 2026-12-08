@@ -325,6 +325,7 @@ void processInput(GLFWwindow* window, SolarSystem* solarSystem) {
     static bool oWasPressed = false;
     bool oIsPressed = glfwGetKey(window, GLFW_KEY_O) == GLFW_PRESS;
     if (oIsPressed && !oWasPressed) {
+        printf("Presed O!!!!!");
         showOrbits = !showOrbits;
     }
     oWasPressed = oIsPressed;
