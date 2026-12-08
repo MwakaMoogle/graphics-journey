@@ -9,6 +9,7 @@
 #ifndef CAMERA_H
 #define CAMERA_H
 
+#include "glm/ext/vector_float3.hpp"
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -46,7 +47,7 @@ class Camera {
         }
 
         // Processes keyboard input
-        void ProcessKeyboard(int direction, float deltaTime) {
+        void processMovement(int direction, float deltaTime) {
             float velocity = movementSpeed * deltaTime;
             
             glm::vec3 flatFront = glm::normalize(glm::vec3(front.x, 0.0f, front.z));
@@ -57,6 +58,11 @@ class Camera {
             if (direction == 3) position += right * velocity; // Right
             if (direction == 4) position += this->worldUp * velocity; // Up
             if (direction == 5) position -= this->worldUp * velocity; // Down
+        }
+
+        void goToObject(glm::vec3 objectPosisiton, float objectRadius) {
+            float distance = objectRadius * 4.0f;
+            position = objectPosisiton - front * distance;
         }
 
         // Proccess mouse movement 

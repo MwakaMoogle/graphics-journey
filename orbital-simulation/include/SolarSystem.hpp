@@ -51,6 +51,7 @@ class SolarSystem {
 
         glm::vec3 getSunPosition() const;
         glm::vec3 getBodyPosition(const std::string& name) const;
+        glm::vec3 getBodyScale(const std::string& name) const;
 
     private:
         std::vector<BodyEntry> bodies;

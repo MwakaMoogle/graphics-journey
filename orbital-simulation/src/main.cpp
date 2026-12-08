@@ -25,10 +25,11 @@
 
 
 #include <glm/glm.hpp>
+#include <vector>
 
 // Funciton prototypes
 GLFWwindow* initialiseAPI();
-void processInput(GLFWwindow* window);
+void processInput(GLFWwindow* window, SolarSystem* solarSystem);
 void framebufferSizeCallback(GLFWwindow* window, int width, int height);
 void displayFPS(GLFWwindow* window, float currentFrame);
 void mouseCallback(GLFWwindow* window, double xPosIn, double yPosIn);
@@ -50,6 +51,22 @@ Camera camera(glm::vec3(0.0f, 20.0f, 55.0f));
 float lastX = scr_width / 2.0f;
 float lastY = scr_height / 2.0f;
 bool firstMouse = true;
+
+// Celestial Bodies
+const std::vector<std::string> bodyNames {
+    "Sun",
+    "Mercury",
+    "Venus",
+    "Earth",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune"
+};
+int currentBody = 0;
+int followBody = -1; // -1 = free camera
+glm::vec3 lastFollowedPos(0.0f);
 
 // Colours
 const glm::vec3 earthBlue = normaliseRGB(glm::vec3(40.0f, 122.0f, 184.0f));
@@ -116,7 +133,8 @@ int main() {
         displayFPS(window, currentFrame);
 
         // Input
-        processInput(window);
+        processInput(window, &solarSystem);
+
 
         // Clear screen 
         glClearColor(0.05f, 0.05f, 0.0f, 1.0f);
@@ -126,6 +144,12 @@ int main() {
         // Update
         float scaledDelta = deltaTime * simulationSpeed;
         solarSystem.update(scaledDelta);
+
+        if (followBody != -1) {
+            glm::vec3 currentPos = solarSystem.getBodyPosition(bodyNames[followBody]);
+            camera.position += (currentPos - lastFollowedPos);
+            lastFollowedPos = currentPos;
+        }
 
         sun.position = solarSystem.getSunPosition();
         sun.colour = sunLight;
@@ -240,30 +264,54 @@ GLFWwindow* initialiseAPI() {
 }
 
 // Process input (Continuos Polling)
-void processInput(GLFWwindow* window) {
+void processInput(GLFWwindow* window, SolarSystem* solarSystem) {
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
         glfwSetWindowShouldClose(window, true);
     }
 
     // Camera movement
+    bool moved = false;
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
-        camera.ProcessKeyboard(0, deltaTime);
+        camera.processMovement(0, deltaTime);
+        moved = true;
     }
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
-        camera.ProcessKeyboard(1, deltaTime);
+        camera.processMovement(1, deltaTime);
+        moved = true;
     }
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
-        camera.ProcessKeyboard(2, deltaTime);
+        camera.processMovement(2, deltaTime);
+        moved = true;
     }
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
-        camera.ProcessKeyboard(3, deltaTime);
+        camera.processMovement(3, deltaTime);
+        moved = true;
     }
     if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) {
-        camera.ProcessKeyboard(4, deltaTime);
+        camera.processMovement(4, deltaTime);
+        moved = true;
     }
     if (glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS) {
-        camera.ProcessKeyboard(5, deltaTime);
-    }   
+        camera.processMovement(5, deltaTime);
+        moved = true;
+    } 
+    if (moved) followBody = - 1;
+    
+    // Lock onto the next planet tab
+    static bool tabWasPressed = false;
+    bool tabIsPressed = glfwGetKey(window, GLFW_KEY_TAB) == GLFW_PRESS;
+    if (tabIsPressed && !tabWasPressed) {
+        followBody = currentBody; 
+        glm::vec3 pos = solarSystem->getBodyPosition(bodyNames[followBody]);
+        float radius = solarSystem->getBodyScale(bodyNames[followBody]).x;
+        camera.goToObject(pos, radius);
+        lastFollowedPos = pos;
+
+        currentBody = (currentBody + 1) % bodyNames.size();
+    }
+    tabWasPressed = tabIsPressed;
+    
+
 
     // Time Scale Controls
     if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) {

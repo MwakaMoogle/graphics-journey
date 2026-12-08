@@ -19,7 +19,7 @@ void main() {
     vec3 viewDir = normalize(viewPos - fragPos);
 
     float dotProduct = max(dot(norm, viewDir), 0.0);
-    float alpha = pow(dotProduct, 3.0);
+    float alpha = dotProduct * dotProduct * dotProduct;
     
     fragColour = vec4(objectColour, alpha);
 }

@@ -286,6 +286,15 @@ glm::vec3 SolarSystem::getBodyPosition(const std::string &name) const {
     return glm::vec3(0.0f);
 }
 
+glm::vec3 SolarSystem::getBodyScale(const std::string &name) const {
+    for (const auto& entry : bodies) {
+        if (entry.name == name) {
+            return entry.planet.transform.scale;
+        }
+    }
+    return glm::vec3(0.0f);
+}
+
 glm::vec3 SolarSystem::normaliseRGB(glm::vec3 rgb) {
     return rgb / 255.0f;
 }
