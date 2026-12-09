@@ -55,5 +55,7 @@ void Planet::update(float deltaTime, glm::vec3 centrePoint) {
 
         // Keep Y reletive to centre
         transform.position.y = centrePoint.y;
+    } else {
+        transform.position = centrePoint;
     }
 };

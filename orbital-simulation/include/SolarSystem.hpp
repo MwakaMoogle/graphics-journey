@@ -47,6 +47,7 @@ class SolarSystem {
         void drawSun(Shader& starShader);
         void drawPlanets(Shader& phongShader);
         void drawCorona(Shader& coronaShader);
+        void drawEarthClourds(Shader& cloudShader);
         void drawRing(Shader& ringShader);
         void drawAsteroidBelt(Shader& asteroidShader);
         void drawOrbitalLine(Shader& orbitalShader);
@@ -58,6 +59,7 @@ class SolarSystem {
     private:
         std::vector<BodyEntry> bodies;
         Planet sunCorona;
+        Planet earthClouds;
         std::vector<Ring> rings;
         AsteroidBelt asteroidBelt;
         OrbitLine orbitLine;

@@ -95,6 +95,7 @@ int main() {
     Shader ringShader("../assets/shaders/phong.vert", "../assets/shaders/ring.frag");
     Shader skyboxShader("../assets/shaders/skybox.vert", "../assets/shaders/skybox.frag");
     Shader asteroidShader("../assets/shaders/asteroid.vert", "../assets/shaders/phong.frag");
+    Shader cloudShader("../assets/shaders/phong.vert", "../assets/shaders/clouds.frag");
 
     // Load Models
     Model rockModel("../assets/models/rock/rock_low.obj"); 
@@ -187,8 +188,6 @@ int main() {
         asteroidShader.setVec3("lights[0].position", sun.position);
         asteroidShader.setVec3("lights[0].colour", sun.colour);
         solarSystem.drawAsteroidBelt(asteroidShader);
-        
-        glDisable(GL_CULL_FACE);
 
         // Skybox
         glDepthFunc(GL_LEQUAL);
@@ -203,12 +202,24 @@ int main() {
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         glDepthMask(GL_FALSE);              // Disable depth writing
         
+        cloudShader.use();
+        cloudShader.setMat4("projection", projection);
+        cloudShader.setMat4("view", view);
+        cloudShader.setVec3("viewPos", camera.position);
+        cloudShader.setInt("numLights", 1);
+        cloudShader.setVec3("lights[0].position", sun.position);
+        cloudShader.setVec3("lights[0].colour", sun.colour);
+        solarSystem.drawEarthClourds(cloudShader); 
+
         if (showOrbits) {
             orbitalShader.use();
             orbitalShader.setMat4("projection", projection);
             orbitalShader.setMat4("view", view);
             solarSystem.drawOrbitalLine(orbitalShader);
         }
+
+
+        glDisable(GL_CULL_FACE);       
 
         ringShader.use();
         ringShader.setMat4("projection", projection);

@@ -26,7 +26,10 @@ const float maxScale1 = 0.65f;
 //                   float scale, float shininess, float specularStrength,float orbitalRadius, float orbitalSpeed,
 //                   float rotationSpeed, const std::string& texturePath = ""
 
-SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model& rockModel) : sunCorona(sharedSphere), asteroidBelt(rockModel, 75000, scaleOrbit(2.70f), 10.0f, 0.04f, minScale1, maxScale1)  {
+SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model& rockModel)
+    : sunCorona(sharedSphere),
+      earthClouds(sharedSphere),
+      asteroidBelt(rockModel, 75000, scaleOrbit(2.70f), 10.0f, 0.04f, minScale1, maxScale1)  {
     // Sun (109.2 Earth radii, 0 AU)
     const glm::vec3 sunColour          = {254, 211, 60};
     const float sunScale               = scaleRadius(109.2f);
@@ -69,7 +72,8 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     const float earthTilt              = glm::radians(23.4f);
     const std::string earthTexPath     = "../assets/textures/2k_earth_daymap.jpg";
     const std::string earthSpecPath    = "../assets/textures/2k_earth_specular_map.png";
-    const std::string earthNightPath    = "../assets/textures/2k_earth_nightmap.jpg";
+    const std::string earthNightPath   = "../assets/textures/2k_earth_nightmap.jpg";
+    const std::string earthCloudsPath  = "../assets/textures/2k_earth_clouds.jpg";
 
     const glm::vec3 marsColour         = {193, 68, 14};
     const float marsScale              = scaleRadius(0.532f);
@@ -153,7 +157,15 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
 
     // 9: Moon orbiting Earth (parentIndex = 3)
     addBody("Moon", sharedSphere, 3, moonColour, moonScale, moonShininess, moonSpecularStrength, moonOrbit, moonOrbitSpeed, moonRotationSpeed, moonTilt, moonTexPath);
-    
+   
+    // Earth's clouds
+    earthClouds.colour = glm::vec3(1.0f);
+    earthClouds.diffuseTexture.load(earthCloudsPath);
+    earthClouds.transform.scale = glm::vec3(earthScale * 1.015f);
+    earthClouds.transform.rotation.z = earthTilt;
+    earthClouds.orbitalRadius = 0.0f;
+    earthClouds.rotationSpeed = 1.15f;
+
     // Jupiter's Ring
     Ring jupiterRing;
     jupiterRing.geometry = sharedCircle;
@@ -227,6 +239,7 @@ void SolarSystem::update(float scaledDelta) {
         entry.planet.update(scaledDelta, parentPos);
     }
     sunCorona.update(scaledDelta, getSunPosition());
+    earthClouds.update(scaledDelta, getBodyPosition("Earth"));
     for (auto& ring : rings) {
         ring.transform.position = bodies[ring.parentIndex].planet.transform.position;
     }
@@ -295,6 +308,10 @@ void SolarSystem::drawOrbitalLine(Shader &orbitalShader) {
         orbitalShader.setVec4("objectColour", glm::vec4(0.6f, 0.7f, 0.9f, 0.25f));
         orbitLine.draw();
     }
+}
+
+void SolarSystem::drawEarthClourds(Shader& cloudShader) {
+   earthClouds.draw(cloudShader); 
 }
 
 // Gets the suns posisiton
