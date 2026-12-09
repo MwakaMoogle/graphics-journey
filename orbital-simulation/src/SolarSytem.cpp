@@ -61,15 +61,15 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
 
     const glm::vec3 earthColour        = {70, 130, 180};
     const float earthScale             = scaleRadius(1.000f);
-    const float earthShininess         = 16.0f;
-    const float earthSpecularStrength  = 0.9f; 
+    const float earthShininess         = 64.0f;
+    const float earthSpecularStrength  = 0.3f; 
     const float earthOrbit             = scaleOrbit(1.00f);
     const float earthOrbitSpeed        = 0.25f;
     const float earthRotationSpeed     = 1.0f;
     const float earthTilt              = glm::radians(23.4f);
     const std::string earthTexPath     = "../assets/textures/2k_earth_daymap.jpg";
     const std::string earthSpecPath    = "../assets/textures/2k_earth_specular_map.png";
-    const std::string earhNightPath    = "../assets/textures/2k_earth_nightmap.jpg";
+    const std::string earthNightPath    = "../assets/textures/2k_earth_nightmap.jpg";
 
     const glm::vec3 marsColour         = {193, 68, 14};
     const float marsScale              = scaleRadius(0.532f);
@@ -144,7 +144,7 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     // 1-8: Add the planets orbiting the Sun (parentIndex = 0)
     addBody("Mercury", sharedSphere, 0, mercuryColour, mercuryScale, mercuryShininess, mercurySpecularStrength, mercuryOrbit, mercuryOrbitSpeed, mercuryRotationSpeed, mercuryTilt, mercuryTexPath);
     addBody("Venus",   sharedSphere, 0, venusColour,   venusScale,   venusShininess,   venusSpecularStrength,   venusOrbit,   venusOrbitSpeed,   venusRotationSpeed, venusTilt  , venusTexPath);
-    addBody("Earth",   sharedSphere, 0, earthColour,   earthScale,   earthShininess,   earthSpecularStrength,   earthOrbit,   earthOrbitSpeed,   earthRotationSpeed, earthTilt, earthTexPath, earthSpecPath);
+    addBody("Earth",   sharedSphere, 0, earthColour,   earthScale,   earthShininess,   earthSpecularStrength,   earthOrbit,   earthOrbitSpeed,   earthRotationSpeed, earthTilt, earthTexPath, earthSpecPath, earthNightPath);
     addBody("Mars",    sharedSphere, 0, marsColour,    marsScale,    marsShininess,    marsSpecularStrength,    marsOrbit,    marsOrbitSpeed,    marsRotationSpeed, marsTilt, marsTexPath);
     addBody("Jupiter", sharedSphere, 0, jupiterColour, jupiterScale, jupiterShininess, jupiterSpecularStrength, jupiterOrbit, jupiterOrbitSpeed, jupiterRotationSpeed, jupiterTilt, jupiterTexPath);
     addBody("Saturn",  sharedSphere, 0, saturnColour,  saturnScale,  saturnShininess,  saturnSpecularStrength,  saturnOrbit,  saturnOrbitSpeed,  saturnRotationSpeed, saturnTilt, saturnTexPath);

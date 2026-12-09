@@ -63,8 +63,10 @@ void main() {
         vec3 ambient = ambientStrength * lights[i].colour * baseColour;
 
         // Diffuse
+
         vec3 lightDir = normalize(lights[i].position - fragPos);
-        float diff = max(dot(norm, lightDir), 0.0);
+        float nDotL = dot(norm, lightDir);
+        float diff = max(nDotL, 0.0);
         vec3 diffuse = diff * lights[i].colour * baseColour;
 
         // Specular
@@ -74,6 +76,12 @@ void main() {
 
         // Accumulate
         result += (ambient + diffuse + specular);
+
+        if (useNightMap) {
+            float nightFactor = smoothstep(0.15, -0.15, nDotL);
+            vec3 nightColour = texture(nightMap, fragTexCoords).rgb;
+            result += nightColour * nightFactor;
+        }
     }
     fragColour = vec4(result, 1.0);
 }
