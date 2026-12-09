@@ -8,6 +8,7 @@ in vec4 fragPosLightSpace;
 
 // Materrial Varaibles
 uniform vec3 objectColour;
+uniform float alpha;
 uniform float shininess;
 uniform sampler2D diffuseMap;
 uniform sampler2D shadowMap;
@@ -60,13 +61,13 @@ void main() {
     float ambientStrength = 0.1;
     float specularStrength = 0.5;
     vec3 baseColour;
-    float alpha = 1.0f;
+    float fragAlpha = 1.0;
 
     // Pick sampled Texture colour or fall back to flat object colour
     if (useTexture) {
        vec4 texColour = texture(diffuseMap, fragTexCoords);
         baseColour = texColour.rgb;
-        alpha = texColour.a;
+        fragAlpha = texColour.a - alpha;
         if (texColour.a < 0.05f) {
             discard;
         }
@@ -94,5 +95,5 @@ void main() {
         // Accumulate
         result += (ambient + (1.0 - shadow) * diffuse);
     }
-    fragColour = vec4(result, alpha);
+    fragColour = vec4(result, fragAlpha);
 }

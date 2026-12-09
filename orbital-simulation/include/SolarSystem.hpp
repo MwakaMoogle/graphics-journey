@@ -32,6 +32,7 @@ struct BodyEntry {
 struct Ring {
     Circle* geometry;
     glm::vec3 colour = glm::vec3(1.0f);
+    float alpha = 0.0f;
     Transform transform;
     Texture texture;
     int parentIndex;

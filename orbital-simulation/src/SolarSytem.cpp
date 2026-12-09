@@ -138,7 +138,7 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     const float moonOrbitSpeed         = 0.80f;
     const float moonRotationSpeed      = 0.80f; 
     const float moonTilt               = glm::radians(6.7f);
-    const std::string moonTexPath      = "../assets/textures/4k_moon.jpg";
+    const std::string moonTexPath      = "../assets/textures/8k_moon.jpg";
 
     
     // 0: Sun (parentIndex = -1, orbits origin)
@@ -185,6 +185,7 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     jupiterRing.transform.rotation.z = jupiterTilt;
     jupiterRing.texture.load("../assets/textures/jupiter_rings_texture_by_adamirman2810_df1u0cm.png", false, true);
     jupiterRing.parentIndex = 5;
+    jupiterRing.alpha = 0.03;
     rings.push_back(std::move(jupiterRing));
 
     // Saturn's Ring
@@ -290,8 +291,10 @@ void SolarSystem::drawRing(Shader &ringShader) {
     for (const auto& ring : rings) {
         glm::mat4 model = ring.transform.getModelMatrix();
         glm::vec3 colour = ring.colour; 
+        float alpha = ring.alpha;
         ringShader.setMat4("model", model);
         ringShader.setVec3("objectColour", colour);
+        ringShader.setFloat("alpha", alpha);
         if (ring.texture.isLoaded()) {
             ring.texture.bind();
             ringShader.setBool("useTexture", true);

@@ -137,7 +137,7 @@ int main() {
     unsigned int depthMapFBO;
     glGenFramebuffers(1, &depthMapFBO);
 
-    const unsigned int shadowWidth = 4096, shadowHeight = 4096;
+    const unsigned int shadowWidth = 8192, shadowHeight = 8192;
     
     unsigned int depthMap;
     glGenTextures(1, &depthMap);
