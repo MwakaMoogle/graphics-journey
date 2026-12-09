@@ -38,13 +38,18 @@ glm::vec3 normaliseRGB(glm::vec3 rgbValue);
 // Window dimensions
 unsigned int scr_width = 1024;
 unsigned int scr_height = 768;
+bool isFullscreen = false;
+int windowedX = 100, windowedY = 100;
+int windowedWidth = 1024, windowedHeight = 768;
 
 // Time and Frames
 float deltaTime = 0.0f; // Time between current and last frame
 float lastFrame = 0.0f; // Time of last frame
 int nbFrames = 0;
 float lastTime = 0.0f;
-float simulationSpeed = 1.0f;
+
+const float DEFAULT_SIM_SPEED = 0.1f;
+float simulationSpeed = DEFAULT_SIM_SPEED;
 
 // Camera
 Camera camera(glm::vec3(0.0f, 20.0f, 55.0f));
@@ -66,6 +71,8 @@ const std::vector<std::string> bodyNames {
 };
 int currentBody = 0;
 int followBody = -1; // -1 = free camera
+int lastBody = 3; // Defulats to Earth
+int shadowBody = 3; // defaults tot Earth
 glm::vec3 lastFollowedPos(0.0f);
 
 // Show orbits
@@ -96,6 +103,7 @@ int main() {
     Shader skyboxShader("../assets/shaders/skybox.vert", "../assets/shaders/skybox.frag");
     Shader asteroidShader("../assets/shaders/asteroid.vert", "../assets/shaders/phong.frag");
     Shader cloudShader("../assets/shaders/phong.vert", "../assets/shaders/clouds.frag");
+    Shader shadowShader("../assets/shaders/shadow.vert", "../assets/shaders/shadow.frag");
 
     // Load Models
     Model rockModel("../assets/models/rock/rock_low.obj"); 
@@ -124,7 +132,30 @@ int main() {
 
     // Enable Depth Testing
     glEnable(GL_DEPTH_TEST);
+
+    // Shadow Mapping - https://learnopengl.com/Advanced-Lighting/Shadows/Shadow-Mapping]
+    unsigned int depthMapFBO;
+    glGenFramebuffers(1, &depthMapFBO);
+
+    const unsigned int shadowWidth = 4096, shadowHeight = 4096;
     
+    unsigned int depthMap;
+    glGenTextures(1, &depthMap);
+    glBindTexture(GL_TEXTURE_2D, depthMap);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, shadowWidth, shadowHeight, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER); 
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+
+    float borderColour[] = {1.0f, 1.0f, 1.0f, 1.0f};
+    glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColour);
+
+    glBindFramebuffer(GL_FRAMEBUFFER, depthMapFBO);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depthMap, 0);
+    glDrawBuffer(GL_NONE);
+    glReadBuffer(GL_NONE);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);  
 
     // Render loop
     while (!glfwWindowShouldClose(window)) {
@@ -157,6 +188,29 @@ int main() {
 
         sun.position = solarSystem.getSunPosition();
         sun.colour = sunLight;
+
+        // Build lightSpaceMatrix aimed at the followed planet (defaults to Earth)
+        glm::vec3 shadowTarget = solarSystem.getBodyPosition(bodyNames[shadowBody]);        
+        float shadwowExtent = 30.0f; // shadowWindow 
+        glm::vec3 lightDir = glm::normalize(shadowTarget - sun.position);
+        glm::vec3 lightPos = shadowTarget - lightDir * 20.0f;
+
+        glm::mat4 lightView = glm::lookAt(lightPos, shadowTarget, glm::vec3(0.0f, 1.0f, 0.0f));
+        glm::mat4 lightProjection = glm::ortho(-shadwowExtent, shadwowExtent, -shadwowExtent, shadwowExtent, 1.0f, (shadwowExtent * 2.0f) + 15.0f); //  24x24 window on the shadow target
+        glm::mat4 lightSpaceMatrix = lightProjection * lightView;
+
+        // Render scene depth from the Sun's perspective
+        glViewport(0, 0, shadowWidth, shadowHeight);
+        glBindFramebuffer(GL_FRAMEBUFFER, depthMapFBO);
+        glClear(GL_DEPTH_BUFFER_BIT);
+
+        shadowShader.use();
+        shadowShader.setMat4("lightSpaceMatrix", lightSpaceMatrix);
+        solarSystem.drawPlanets(shadowShader);
+
+        // Reset framebuffer and viewport for the main camera pass
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glViewport(0, 0, scr_width, scr_height);
         
         // Camera/View and Projection Matrices
         glm::mat4 projection = glm::perspective(glm::radians(45.0f), (float)scr_width / (float)scr_height, 0.5f, 1500.0f);
@@ -178,6 +232,12 @@ int main() {
         phongShader.setInt("numLights", 1);
         phongShader.setVec3("lights[0].position", sun.position);
         phongShader.setVec3("lights[0].colour", sun.colour);
+        
+        glActiveTexture(GL_TEXTURE3);
+        glBindTexture(GL_TEXTURE_2D, depthMap);
+        phongShader.setInt("shadowMap", 3);
+        phongShader.setMat4("lightSpaceMatrix", lightSpaceMatrix);
+
         solarSystem.drawPlanets(phongShader);
 
         asteroidShader.use();
@@ -237,6 +297,13 @@ int main() {
         ringShader.setInt("numLights", 1);
         ringShader.setVec3("lights[0].position", sun.position);
         ringShader.setVec3("lights[0].colour", sun.colour);
+
+
+        glActiveTexture(GL_TEXTURE3);
+        glBindTexture(GL_TEXTURE_2D, depthMap);
+        ringShader.setInt("shadowMap", 3);
+        ringShader.setMat4("lightSpaceMatrix", lightSpaceMatrix);
+
         solarSystem.drawRing(ringShader);
 
         glBlendFunc(GL_SRC_ALPHA, GL_ONE);
@@ -332,6 +399,11 @@ void processInput(GLFWwindow* window, SolarSystem* solarSystem) {
     bool tabIsPressed = glfwGetKey(window, GLFW_KEY_TAB) == GLFW_PRESS;
     if (tabIsPressed && !tabWasPressed) {
         followBody = currentBody; 
+        lastBody = currentBody;
+        if (currentBody > 0) {
+            shadowBody = currentBody;
+        }
+
         glm::vec3 pos = solarSystem->getBodyPosition(bodyNames[followBody]);
         float radius = solarSystem->getBodyScale(bodyNames[followBody]).x;
         camera.goToObject(pos, radius);
@@ -340,6 +412,43 @@ void processInput(GLFWwindow* window, SolarSystem* solarSystem) {
         currentBody = (currentBody + 1) % bodyNames.size();
     }
     tabWasPressed = tabIsPressed;
+
+    // Toggle between Planet folow and Free cam (F)
+    static bool fWasPressed = false;
+    bool fIsPressed = glfwGetKey(window,GLFW_KEY_F) == GLFW_PRESS;
+    if (fIsPressed && !fWasPressed) {
+        if (followBody != -1) {
+            followBody = -1; // switch to free cam
+        } else {
+            followBody = lastBody;
+            lastFollowedPos = solarSystem->getBodyPosition(bodyNames[followBody]);
+        }
+    }
+    fWasPressed = fIsPressed;
+
+    // Toggle Fullscreen (F11)
+    static bool f11WasPressed = false;
+    bool f11IsPressed = glfwGetKey(window, GLFW_KEY_F11) == GLFW_PRESS;
+    if (f11IsPressed && !f11WasPressed) {
+        isFullscreen = !isFullscreen;
+
+        if (isFullscreen) {
+            // Save current windowed position and size before switching
+            glfwGetWindowPos(window, &windowedX, &windowedY);
+            glfwGetWindowSize(window, &windowedWidth, &windowedHeight);
+
+            GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+            const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+            glfwSetWindowMonitor(window, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
+        } else {
+            // Restore previous windowed position and size
+            glfwSetWindowMonitor(window, nullptr, windowedX, windowedY, windowedWidth, windowedHeight, GLFW_DONT_CARE);
+        }
+
+        // Prevent a sudden camera jump from the cursor recentering on resize
+        firstMouse = true;
+    }
+    f11WasPressed = f11IsPressed;
    
     // toggle show orbits
     static bool oWasPressed = false;
@@ -353,15 +462,27 @@ void processInput(GLFWwindow* window, SolarSystem* solarSystem) {
 
     // Time Scale Controls
     if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) {
-        simulationSpeed += 1.0f * deltaTime;
+        simulationSpeed += 0.1f * deltaTime;
     }
     if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) {
-        simulationSpeed -= 1.0f * deltaTime;
+        simulationSpeed -= 0.1f * deltaTime;
         if (simulationSpeed < 0.0f) simulationSpeed = 0.0f; // Stops time from goin backward
     }
     if (glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS) {
-        simulationSpeed = 1.0f;
+        simulationSpeed = DEFAULT_SIM_SPEED;
     }
+
+    // Cycle simulation speed
+    static int speedMultiplier = 1;
+    static bool shiftWasPressed = false;
+    bool shiftIsPressed = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS;
+    if (shiftIsPressed && !shiftWasPressed) {
+        speedMultiplier = (speedMultiplier % 8) + 1;
+        simulationSpeed = DEFAULT_SIM_SPEED * speedMultiplier;
+    }
+    shiftWasPressed = shiftIsPressed;
+
+
 }
 
 // Callback for window resising
@@ -376,9 +497,10 @@ void displayFPS(GLFWwindow* window, float currentFrame) {
     nbFrames++;
     if (currentFrame - lastTime >= 1.0f) {
         char speedStr[10];
-        snprintf(speedStr, sizeof(speedStr), "%.1fx", simulationSpeed);
+        snprintf(speedStr, sizeof(speedStr), "%.1fx", simulationSpeed / DEFAULT_SIM_SPEED);
 
-        std::string title = "OpenGL Orbital Simulation - FPS: " + std::to_string(nbFrames) + " | Speed: " + speedStr;
+        std::string camMode = (followBody == -1) ? "Free Cam" : "Follow: " + bodyNames[followBody];
+        std::string title = "OpenGL Orbital Simulation - FPS: " + std::to_string(nbFrames) + " | Speed: " + speedStr + " | " + camMode;
         glfwSetWindowTitle(window, title.c_str());
         nbFrames = 0;
         lastTime = currentFrame;

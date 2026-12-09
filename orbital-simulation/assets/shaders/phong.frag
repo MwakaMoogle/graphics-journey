@@ -11,6 +11,7 @@ out vec4 fragColour;
 in vec3 fragPos;
 in vec3 fragNormal;
 in vec2 fragTexCoords;
+in vec4 fragPosLightSpace;
 
 // Materrial Varaibles
 uniform vec3 objectColour;
@@ -21,6 +22,7 @@ uniform float alpha;
 uniform sampler2D diffuseMap;
 uniform sampler2D specularMap;
 uniform sampler2D nightMap;
+uniform sampler2D shadowMap;
 uniform bool useTexture;
 uniform bool useSpecularMap;
 uniform bool useNightMap;
@@ -36,6 +38,35 @@ uniform vec3 viewPos;
 #define MAX_LIGHTS 4
 uniform PointLight lights[MAX_LIGHTS];
 uniform int numLights; // Number of active lights
+
+
+// https://learnopengl.com/Advanced-Lighting/Shadows/Shadow-Mapping
+float calculateShadow(vec4 lightSpacePos, float nDotL) {
+    vec3 projCoords = lightSpacePos.xyz / lightSpacePos.w;
+    projCoords = projCoords * 0.5 + 0.5;
+ 
+    // Keep fragments beyond shadow's far plane unshadowed
+    if (projCoords.z > 1.0) {
+        return 0.0;
+    }
+
+    // prevents shadow artifacts on a curved surface
+    float bias = max(0.005 * (1.0 - nDotL), 0.0005);
+   
+    float currentDepth = projCoords.z;
+
+    // https://learnopengl.com/Advanced-Lighting/Shadows/Shadow-Mapping (PCF) - Preventing blocky shadows
+    float shadow = 0.0;
+    vec2 texelSize = 1.0 / textureSize(shadowMap, 0);
+
+    for (int x = -1; x <= 1; ++x) {
+        for (int y = -1; y <= 1; ++y) {
+            float pcfDepth = texture(shadowMap, projCoords.xy + vec2(x, y) * texelSize).r;
+            shadow += currentDepth - bias > pcfDepth ? 1.0 : 0.0;
+        }
+    }
+    return shadow / 9.0;
+}
 
 void main() {
     vec3 norm = normalize(fragNormal);
@@ -83,14 +114,16 @@ void main() {
         float sunMask = smoothstep(-0.2, 0.3, nDotL);
         vec3 atmosphere = (atmosphereColour * rim * sunMask) * 0.85;
 
-
         // Specular
         vec3 reflectDir = reflect(-lightDir, norm);
         float spec = pow(max(dot(viewDir, reflectDir), 0.0), shininess);
         vec3 specular = (specularStrength * spec * lights[i].colour) * mask;
 
+        // Shadow factor
+        float shadow = (i == 0) ? calculateShadow(fragPosLightSpace, nDotL) : 0.0;
+
         // Accumulate
-        result += (ambient + diffuse + atmosphere + specular);
+        result += (ambient + (1.0 - shadow) * (diffuse + atmosphere + specular));
 
         if (useNightMap) {
             float nightFactor = smoothstep(0.15, -0.15, nDotL);
