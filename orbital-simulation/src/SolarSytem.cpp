@@ -29,6 +29,7 @@ const float maxScale1 = 0.65f;
 SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model& rockModel)
     : sunCorona(sharedSphere),
       earthClouds(sharedSphere),
+      venusAtmosphere(sharedSphere),
       asteroidBelt(rockModel, 75000, scaleOrbit(2.70f), 10.0f, 0.04f, minScale1, maxScale1)  {
     // Sun (109.2 Earth radii, 0 AU)
     const glm::vec3 sunColour          = {254, 211, 60};
@@ -59,10 +60,12 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     const float venusOrbit             = scaleOrbit(0.72f);
     const float venusOrbitSpeed        = 0.35f;
     const float venusRotationSpeed     = 0.08f; 
-    const float venusTilt              = glm::radians(177.4f); 
-    const std::string venusTexPath     = "../assets/textures/2k_venus_atmosphere.jpg";
+    const float venusTilt              = glm::radians(177.4f);
+    const std::string venusTexPath     = "../assets/textures/2k_venus_surface.jpg";    
+    const std::string venusCloudsPath  = "../assets/textures/2k_venus_atmosphere.jpg";
 
     const glm::vec3 earthColour        = {70, 130, 180};
+    const glm::vec3 earthAtmosphere   = normaliseRGB(glm::vec3(135,206,235));
     const float earthScale             = scaleRadius(1.000f);
     const float earthShininess         = 64.0f;
     const float earthSpecularStrength  = 0.3f; 
@@ -148,7 +151,7 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     // 1-8: Add the planets orbiting the Sun (parentIndex = 0)
     addBody("Mercury", sharedSphere, 0, mercuryColour, mercuryScale, mercuryShininess, mercurySpecularStrength, mercuryOrbit, mercuryOrbitSpeed, mercuryRotationSpeed, mercuryTilt, mercuryTexPath);
     addBody("Venus",   sharedSphere, 0, venusColour,   venusScale,   venusShininess,   venusSpecularStrength,   venusOrbit,   venusOrbitSpeed,   venusRotationSpeed, venusTilt  , venusTexPath);
-    addBody("Earth",   sharedSphere, 0, earthColour,   earthScale,   earthShininess,   earthSpecularStrength,   earthOrbit,   earthOrbitSpeed,   earthRotationSpeed, earthTilt, earthTexPath, earthSpecPath, earthNightPath);
+    addBody("Earth",   sharedSphere, 0, earthColour,   earthScale,   earthShininess,   earthSpecularStrength,   earthOrbit,   earthOrbitSpeed,   earthRotationSpeed, earthTilt, earthTexPath, earthSpecPath, earthNightPath, earthAtmosphere);
     addBody("Mars",    sharedSphere, 0, marsColour,    marsScale,    marsShininess,    marsSpecularStrength,    marsOrbit,    marsOrbitSpeed,    marsRotationSpeed, marsTilt, marsTexPath);
     addBody("Jupiter", sharedSphere, 0, jupiterColour, jupiterScale, jupiterShininess, jupiterSpecularStrength, jupiterOrbit, jupiterOrbitSpeed, jupiterRotationSpeed, jupiterTilt, jupiterTexPath);
     addBody("Saturn",  sharedSphere, 0, saturnColour,  saturnScale,  saturnShininess,  saturnSpecularStrength,  saturnOrbit,  saturnOrbitSpeed,  saturnRotationSpeed, saturnTilt, saturnTexPath);
@@ -165,6 +168,15 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     earthClouds.transform.rotation.z = earthTilt;
     earthClouds.orbitalRadius = 0.0f;
     earthClouds.rotationSpeed = 1.15f;
+
+    // Venus's Atmosphere
+    venusAtmosphere.colour = normaliseRGB({255, 198, 73});
+    venusAtmosphere.diffuseTexture.load(venusCloudsPath);
+    venusAtmosphere.transform.scale = glm::vec3(venusScale * 1.017f);
+    venusAtmosphere.transform.rotation.z = venusTilt;
+    venusAtmosphere.orbitalRadius = 0.0f;
+    venusAtmosphere.rotationSpeed = venusRotationSpeed + 0.05f;
+    venusAtmosphere.alpha = 0.7f;
 
     // Jupiter's Ring
     Ring jupiterRing;
@@ -207,7 +219,7 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
 void SolarSystem::addBody(const std::string &name, Sphere *sphere, int parentIndex, glm::vec3 rgb255,
                           float scale, float shininess, float specularStrength, float orbitalRadius, float orbitalSpeed,
                           float rotationSpeed, float tilt, const std::string& texturePath,
-                          const std::string& specPath, const std::string& nightPath) {
+                          const std::string& specPath, const std::string& nightPath, glm::vec3 atmosphere) {
     Planet p(sphere);
     p.colour = normaliseRGB(rgb255);
     p.transform.scale = glm::vec3(scale);
@@ -226,6 +238,9 @@ void SolarSystem::addBody(const std::string &name, Sphere *sphere, int parentInd
     if (!nightPath.empty()) {
         p.nightMap.load(nightPath);
     }
+    if (atmosphere != glm::vec3(0.0f)) {
+        p.atmosphereColour = atmosphere; 
+    }
     
     bodies.push_back({name, std::move(p), parentIndex});
 }
@@ -240,6 +255,7 @@ void SolarSystem::update(float scaledDelta) {
     }
     sunCorona.update(scaledDelta, getSunPosition());
     earthClouds.update(scaledDelta, getBodyPosition("Earth"));
+    venusAtmosphere.update(scaledDelta, getBodyPosition("Venus"));
     for (auto& ring : rings) {
         ring.transform.position = bodies[ring.parentIndex].planet.transform.position;
     }
@@ -311,7 +327,11 @@ void SolarSystem::drawOrbitalLine(Shader &orbitalShader) {
 }
 
 void SolarSystem::drawEarthClourds(Shader& cloudShader) {
-   earthClouds.draw(cloudShader); 
+    earthClouds.draw(cloudShader); 
+}
+
+void SolarSystem::drawVenusAtmosphere(Shader& venusShader) {
+    venusAtmosphere.draw(venusShader);
 }
 
 // Gets the suns posisiton

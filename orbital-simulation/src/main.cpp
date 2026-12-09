@@ -211,6 +211,15 @@ int main() {
         cloudShader.setVec3("lights[0].colour", sun.colour);
         solarSystem.drawEarthClourds(cloudShader); 
 
+        phongShader.use();
+        phongShader.setMat4("projection", projection);
+        phongShader.setMat4("view", view);
+        phongShader.setVec3("viewPos", camera.position);
+        phongShader.setInt("numLights", 1);
+        phongShader.setVec3("lights[0].position", sun.position);
+        phongShader.setVec3("lights[0].colour", sun.colour);
+        solarSystem.drawVenusAtmosphere(phongShader);
+
         if (showOrbits) {
             orbitalShader.use();
             orbitalShader.setMat4("projection", projection);

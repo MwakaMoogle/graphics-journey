@@ -1,5 +1,5 @@
-#include "Shader.hpp"
-#include "Sphere.hpp"
+#include <Shader.hpp>
+#include <Sphere.hpp>
 #include <Planet.hpp>
 
 // Constructor
@@ -15,7 +15,9 @@ void Planet::draw(const Shader& shader) const {
     shader.setVec3("objectColour", this->colour);
     shader.setFloat("shininess", this->shininess);
     shader.setFloat("specularStrength", this->specularStrength);
-    
+    shader.setVec3("atmosphereColour", this->atmosphereColour);
+    shader.setFloat("alpha", this->alpha);
+
     // Textures
     if (diffuseTexture.isLoaded()) {
         diffuseTexture.bind();

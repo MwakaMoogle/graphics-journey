@@ -48,6 +48,7 @@ class SolarSystem {
         void drawPlanets(Shader& phongShader);
         void drawCorona(Shader& coronaShader);
         void drawEarthClourds(Shader& cloudShader);
+        void drawVenusAtmosphere(Shader& venusShader);
         void drawRing(Shader& ringShader);
         void drawAsteroidBelt(Shader& asteroidShader);
         void drawOrbitalLine(Shader& orbitalShader);
@@ -60,6 +61,7 @@ class SolarSystem {
         std::vector<BodyEntry> bodies;
         Planet sunCorona;
         Planet earthClouds;
+        Planet venusAtmosphere;
         std::vector<Ring> rings;
         AsteroidBelt asteroidBelt;
         OrbitLine orbitLine;
@@ -68,7 +70,7 @@ class SolarSystem {
         void addBody(const std::string& name, Sphere* sphere, int parentIndex, glm::vec3 rgb255,
                      float scale, float shininess, float specularStrength,float orbitalRadius, float orbitalSpeed,
                      float rotationSpeed, float tilt, const std::string& texturePath = "", const std::string& specPath = "",
-                     const std::string& nightPath = "");
+                     const std::string& nightPath = "", glm::vec3 atmosphere = glm::vec3(0.0f));
         static glm::vec3 normaliseRGB(glm::vec3 rgb);
         static float scaleRadius(float earthRadii);
         static float scaleOrbit(float au);
