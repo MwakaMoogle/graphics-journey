@@ -17,7 +17,11 @@ uniform vec3 objectColour;
 uniform float shininess;
 uniform float specularStrength;
 uniform sampler2D diffuseMap;
+uniform sampler2D specularMap;
+uniform sampler2D nightMap;
 uniform bool useTexture;
+uniform bool useSpecularMap;
+uniform bool useNightMap;
 
 // Light variables
 struct PointLight {
@@ -31,11 +35,12 @@ uniform vec3 viewPos;
 uniform PointLight lights[MAX_LIGHTS];
 uniform int numLights; // Number of active lights
 
-void main(){
+void main() {
     vec3 norm = normalize(fragNormal);
     vec3 viewDir = normalize(viewPos - fragPos);
     float ambientStrength = 0.1;
     vec3 baseColour;
+    float mask;
 
     // Pick sampled Texture colour or fall back to flat object colour
     if (useTexture) {
@@ -43,6 +48,12 @@ void main(){
     } else {
         baseColour = objectColour;
     }
+    if (useSpecularMap) {
+        mask = texture(specularMap, fragTexCoords).r;
+    } else {
+        mask = 1.0f;
+    }
+        
 
     vec3 result = vec3(0.0);
 
@@ -59,7 +70,7 @@ void main(){
         // Specular
         vec3 reflectDir = reflect(-lightDir, norm);
         float spec = pow(max(dot(viewDir, reflectDir), 0.0), shininess);
-        vec3 specular = specularStrength * spec * lights[i].colour;
+        vec3 specular = (specularStrength * spec * lights[i].colour) * mask;
 
         // Accumulate
         result += (ambient + diffuse + specular);

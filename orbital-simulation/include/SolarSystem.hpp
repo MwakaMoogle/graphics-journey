@@ -65,7 +65,8 @@ class SolarSystem {
         // Methods
         void addBody(const std::string& name, Sphere* sphere, int parentIndex, glm::vec3 rgb255,
                      float scale, float shininess, float specularStrength,float orbitalRadius, float orbitalSpeed,
-                     float rotationSpeed, float tilt, const std::string& texturePath = "");
+                     float rotationSpeed, float tilt, const std::string& texturePath = "", const std::string& specPath = "",
+                     const std::string& nightPath = "");
         static glm::vec3 normaliseRGB(glm::vec3 rgb);
         static float scaleRadius(float earthRadii);
         static float scaleOrbit(float au);

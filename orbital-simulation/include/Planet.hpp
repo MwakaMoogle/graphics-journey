@@ -19,6 +19,8 @@ class Planet {
     public:
         Transform transform;
         Texture diffuseTexture;
+        Texture specularMap; // Optional
+        Texture nightMap;    // Optional
         glm::vec3 colour = glm::vec3(1.0f); // Default to white
         float shininess = 32.0f; // Defualt
         float specularStrength = 0.5f;

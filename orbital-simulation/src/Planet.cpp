@@ -15,7 +15,8 @@ void Planet::draw(const Shader& shader) const {
     shader.setVec3("objectColour", this->colour);
     shader.setFloat("shininess", this->shininess);
     shader.setFloat("specularStrength", this->specularStrength);
-
+    
+    // Textures
     if (diffuseTexture.isLoaded()) {
         diffuseTexture.bind();
         shader.setBool("useTexture", true);
@@ -23,6 +24,21 @@ void Planet::draw(const Shader& shader) const {
     } else {
         shader.setBool("useTexture", false);
     }
+    if (specularMap.isLoaded()) {
+        specularMap.bind(1);
+        shader.setBool("useSpecularMap", true);
+        shader.setInt("specularMap", 1);
+    } else {
+        shader.setBool("useSpecularMap", false);
+    }
+    if (nightMap.isLoaded()) {
+        nightMap.bind(2);
+        shader.setBool("useNightMap", true);
+        shader.setInt("nightMap", 2);
+    } else {
+        shader.setBool("useNightMap", false);
+    }
+
     sphere->draw();
 };
 
