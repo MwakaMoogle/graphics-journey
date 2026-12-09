@@ -1,4 +1,11 @@
 /*
+ * Module: CS51012 - GPU Programming and Real-Time Rendering
+ * Assignment: Individual Program
+ * File: SolarSytem.cpp
+ * Author: Dylan Mwakasekele
+ * Description: Initialises and manages the hierarchical solar system scene graph,
+ *              including the Sun, eight planets, Moon, atmospheric shells,
+ *              planetary rings, and the instanced asteroid belt.
  * AI Use: I used AI to design the power-law scaling model for the solar system,
  *         since a true 1:1 scale would make planets too small to see and cause
  *         depth-buffer precision issues. Real astronomical values (Earth radii
@@ -6,26 +13,21 @@
  *         to preserve relative proportions while keeping the scene navigable.
  * Resources: https://www.solarsystemscope.com/textures/
  *            https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+ *            https://www.deviantart.com/adamirman2810/
  */
 
-#include "AsteroidBelt.hpp"
-#include "Circle.hpp"
-#include "glm/ext/matrix_float4x4.hpp"
-#include "glm/ext/matrix_transform.hpp"
-#include "glm/ext/vector_float3.hpp"
-#include "glm/trigonometric.hpp"
+#include <AsteroidBelt.hpp>
+#include <Circle.hpp>
 #include <SolarSystem.hpp>
 #include <cstdio>
 #include <utility>
 
-// Asteroid Belts
+// Asteroid belt scale bounds
 const float minScale1 = 0.009f;
 const float maxScale1 = 0.65f;
 
-// const std::string& name, Sphere* sphere, int parentIndex, glm::vec3 rgb255,
-//                   float scale, float shininess, float specularStrength,float orbitalRadius, float orbitalSpeed,
-//                   float rotationSpeed, const std::string& texturePath = ""
-
+// Constructor: initialises all celestial bodies, atmospheric shells, planetary rings,
+// and the 75,000-rock instanced asteroid belt
 SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model& rockModel)
     : sunCorona(sharedSphere),
       earthClouds(sharedSphere),
@@ -129,7 +131,7 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     const float neptuneTilt            = glm::radians(28.3f);
     const std::string neptuneTexPath   = "../assets/textures/2k_neptune.jpg";
 
-    // Moon (local orbit around Earth, skips AU scaling)
+    // Moon (uses a local orbit distance around Earth rather than AU scaling)
     const glm::vec3 moonColour         = {180, 180, 180};
     const float moonScale              = scaleRadius(0.273f);
     const float moonShininess          = 4.0f;
@@ -140,15 +142,14 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     const float moonTilt               = glm::radians(6.7f);
     const std::string moonTexPath      = "../assets/textures/8k_moon.jpg";
 
-    
-    // 0: Sun (parentIndex = -1, orbits origin)
+    // Index 0: Sun (parentIndex = -1 anchors it at the world origin)
     addBody("Sun", sharedSphere, -1, sunColour, sunScale, sunShininess, sunSpecularStrength, sunOrbit, sunOrbitSpeed, sunRotationSpeed, sunTilt, sunTexPath);
 
-    // Sun Corona (scales with Sun)
+    // Sun Corona (scales proportionally with the Sun)
     sunCorona.colour = normaliseRGB({232, 86, 7});
     sunCorona.transform.scale = glm::vec3(sunScale * 1.25f);
 
-    // 1-8: Add the planets orbiting the Sun (parentIndex = 0)
+    // Indices 1-8: Eight planets orbiting the Sun (parentIndex = 0)
     addBody("Mercury", sharedSphere, 0, mercuryColour, mercuryScale, mercuryShininess, mercurySpecularStrength, mercuryOrbit, mercuryOrbitSpeed, mercuryRotationSpeed, mercuryTilt, mercuryTexPath);
     addBody("Venus",   sharedSphere, 0, venusColour,   venusScale,   venusShininess,   venusSpecularStrength,   venusOrbit,   venusOrbitSpeed,   venusRotationSpeed, venusTilt  , venusTexPath);
     addBody("Earth",   sharedSphere, 0, earthColour,   earthScale,   earthShininess,   earthSpecularStrength,   earthOrbit,   earthOrbitSpeed,   earthRotationSpeed, earthTilt, earthTexPath, earthSpecPath, earthNightPath, earthAtmosphere);
@@ -158,10 +159,10 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     addBody("Uranus",  sharedSphere, 0, uranusColour,  uranusScale,  uranusShininess,  uranusSpecularStrength,  uranusOrbit,  uranusOrbitSpeed,  uranusRotationSpeed, uranusTilt, uranusTexPath);
     addBody("Neptune", sharedSphere, 0, neptuneColour, neptuneScale, neptuneShininess, neptuneSpecularStrength, neptuneOrbit, neptuneOrbitSpeed, neptuneRotationSpeed, neptuneTilt, neptuneTexPath);
 
-    // 9: Moon orbiting Earth (parentIndex = 3)
+    // Index 9: Moon orbiting Earth (parentIndex = 3)
     addBody("Moon", sharedSphere, 3, moonColour, moonScale, moonShininess, moonSpecularStrength, moonOrbit, moonOrbitSpeed, moonRotationSpeed, moonTilt, moonTexPath);
    
-    // Earth's clouds
+    // Earth's semi-transparent rotating cloud layer
     earthClouds.colour = glm::vec3(1.0f);
     earthClouds.diffuseTexture.load(earthCloudsPath);
     earthClouds.transform.scale = glm::vec3(earthScale * 1.015f);
@@ -169,7 +170,7 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     earthClouds.orbitalRadius = 0.0f;
     earthClouds.rotationSpeed = 1.15f;
 
-    // Venus's Atmosphere
+    // Venus's semi-transparent outer atmosphere shell
     venusAtmosphere.colour = normaliseRGB({255, 198, 73});
     venusAtmosphere.diffuseTexture.load(venusCloudsPath);
     venusAtmosphere.transform.scale = glm::vec3(venusScale * 1.017f);
@@ -178,7 +179,7 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     venusAtmosphere.rotationSpeed = venusRotationSpeed + 0.05f;
     venusAtmosphere.alpha = 0.7f;
 
-    // Jupiter's Ring
+    // Jupiter's Ring (parentIndex = 5)
     Ring jupiterRing;
     jupiterRing.geometry = sharedCircle;
     jupiterRing.transform.scale = glm::vec3(jupiterScale);
@@ -188,7 +189,7 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     jupiterRing.alpha = 0.03;
     rings.push_back(std::move(jupiterRing));
 
-    // Saturn's Ring
+    // Saturn's Ring (parentIndex = 6)
     Ring saturnRing;
     saturnRing.geometry = sharedCircle;
     saturnRing.transform.scale = glm::vec3(saturnScale);
@@ -197,7 +198,7 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     saturnRing.parentIndex = 6;
     rings.push_back(std::move(saturnRing));
 
-    // Uranus's Ring
+    // Uranus's Ring (parentIndex = 7)
     Ring uranusRing;
     uranusRing.geometry = sharedCircle;
     uranusRing.transform.scale = glm::vec3(uranusScale);
@@ -206,7 +207,7 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     uranusRing.parentIndex = 7;
     rings.push_back(std::move(uranusRing));
 
-    // Neptune's Ring
+    // Neptune's Ring (parentIndex = 8)
     Ring neptuneRing;
     neptuneRing.geometry = sharedCircle;
     neptuneRing.transform.scale = glm::vec3(neptuneScale);
@@ -216,7 +217,8 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     rings.push_back(std::move(neptuneRing));
 }
 
-// Adds the body's attributes to the bodies vector
+// Constructs a Planet instance with its physical, orbital, and texture attributes
+// and appends it to the hierarchical bodies list
 void SolarSystem::addBody(const std::string &name, Sphere *sphere, int parentIndex, glm::vec3 rgb255,
                           float scale, float shininess, float specularStrength, float orbitalRadius, float orbitalSpeed,
                           float rotationSpeed, float tilt, const std::string& texturePath,
@@ -246,7 +248,8 @@ void SolarSystem::addBody(const std::string &name, Sphere *sphere, int parentInd
     bodies.push_back({name, std::move(p), parentIndex});
 }
 
-// Updates the whole solarsytem on the screen 
+// Updates orbital positions and axial rotations for all celestial bodies,
+// secondary atmospheric shells, planetary rings, and the asteroid belt
 void SolarSystem::update(float scaledDelta) {
     for (auto& entry : bodies) {
         glm::vec3 parentPos = (entry.parentIndex >= 0) 
@@ -263,31 +266,27 @@ void SolarSystem::update(float scaledDelta) {
     asteroidBelt.update(scaledDelta);
 }
 
-// Draw the Sun
+// Renders the Sun (index 0) using the unlit emissive star shader
 void SolarSystem::drawSun(Shader &starShader) {
     if (!bodies.empty()) {
         bodies[0].planet.draw(starShader);
     }
 }
 
-// Draws the Planets
+// Renders all planets and moons (indices 1..N) using the supplied shader
 void SolarSystem::drawPlanets(Shader &phongShader) {
     for (size_t i = 1; i < bodies.size(); ++i) {
         bodies[i].planet.draw(phongShader);
     }
 }
 
-// Draws the Corona
+// Renders the additive solar corona shell around the Sun
 void SolarSystem::drawCorona(Shader &coronaShader) {
     sunCorona.draw(coronaShader);
 }
 
+// Renders all planetary ring systems with their respective textures and alpha values
 void SolarSystem::drawRing(Shader &ringShader) {
-    // uniform vec3 objectColour;
-    // uniform sampler2D diffuseMap;
-    // uniform bool useTexture;
-    
-    
     for (const auto& ring : rings) {
         glm::mat4 model = ring.transform.getModelMatrix();
         glm::vec3 colour = ring.colour; 
@@ -298,7 +297,7 @@ void SolarSystem::drawRing(Shader &ringShader) {
         if (ring.texture.isLoaded()) {
             ring.texture.bind();
             ringShader.setBool("useTexture", true);
-            ringShader.setInt("diffuseMap",  0);
+            ringShader.setInt("diffuseMap", 0);
         } else {
             ringShader.setBool("useTexture", false);
         }
@@ -306,6 +305,7 @@ void SolarSystem::drawRing(Shader &ringShader) {
     }
 }
 
+// Sets default rock material properties and renders the instanced asteroid belt
 void SolarSystem::drawAsteroidBelt(Shader &asteroidShader) {
     asteroidShader.setFloat("shininess", 4.0f);
     asteroidShader.setVec3("objectColour", glm::vec3(1.0f));
@@ -313,6 +313,7 @@ void SolarSystem::drawAsteroidBelt(Shader &asteroidShader) {
     asteroidBelt.draw(asteroidShader); 
 }
 
+// Scales and translates the unit orbit circle to draw orbital paths for each planet and moon
 void SolarSystem::drawOrbitalLine(Shader &orbitalShader) {
     for (size_t i = 1; i < bodies.size(); i++) {
         glm::vec3 centre = (bodies[i].parentIndex >= 0)
@@ -329,20 +330,22 @@ void SolarSystem::drawOrbitalLine(Shader &orbitalShader) {
     }
 }
 
+// Renders Earth's semi-transparent cloud shell
 void SolarSystem::drawEarthClourds(Shader& cloudShader) {
     earthClouds.draw(cloudShader); 
 }
 
+// Renders Venus's semi-transparent atmosphere shell
 void SolarSystem::drawVenusAtmosphere(Shader& venusShader) {
     venusAtmosphere.draw(venusShader);
 }
 
-// Gets the suns posisiton
+// Returns the current world-space position of the Sun
 glm::vec3 SolarSystem::getSunPosition() const {
     return bodies.empty() ? glm::vec3(0.0f) : bodies[0].planet.transform.position;
 }
 
-// Gets the position of a specified body
+// Looks up and returns the current world-space position of a named body
 glm::vec3 SolarSystem::getBodyPosition(const std::string &name) const {
     for (const auto& entry : bodies) {
         if (entry.name == name) {
@@ -352,6 +355,7 @@ glm::vec3 SolarSystem::getBodyPosition(const std::string &name) const {
     return glm::vec3(0.0f);
 }
 
+// Looks up and returns the scaled radius vector of a named body
 glm::vec3 SolarSystem::getBodyScale(const std::string &name) const {
     for (const auto& entry : bodies) {
         if (entry.name == name) {
@@ -361,14 +365,19 @@ glm::vec3 SolarSystem::getBodyScale(const std::string &name) const {
     return glm::vec3(0.0f);
 }
 
+// Converts an RGB colour vector from [0, 255] to [0.0, 1.0] range
 glm::vec3 SolarSystem::normaliseRGB(glm::vec3 rgb) {
     return rgb / 255.0f;
 }
 
+// Compresses real planetary radii (in Earth radii) via a power curve (r^0.6)
+// so small rocky worlds remain visible alongside gas giants
 float SolarSystem::scaleRadius(float earthRadii) {
     return std::pow(earthRadii, 0.6f);
 }
 
+// Compresses Astronomical Units (AU) via a power curve (18 + 28 * AU^0.65),
+// offsetting inner planets clear of the scaled Sun radius
 float SolarSystem::scaleOrbit(float au) {
     if (au <= 0.0f) return 0.0f;
     return 18.0f + 28.0f * std::pow(au, 0.65f);

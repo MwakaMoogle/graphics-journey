@@ -1,12 +1,3 @@
-/*
- * Module: CS51012 - GPU Programming and real-time rendering
- * Assignment: Individual Program
- * File: SolarSystem.hpp 
- * Description: Class to initialise a solar system. Being able to add many celestiul bodies
- *              to the system. Takes care of all the drawing to the screen and updating for
- *              attributes for each frame.
-
- */
 #pragma once
 
 #include "AsteroidBelt.hpp"

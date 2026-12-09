@@ -1,14 +1,3 @@
-/*
- * Module: CS51012 - GPU Programming and real-time rendering
- * Assignment: Individual Program
- * File: Sphere.hpp 
- * Description: Procedural geometry generator. Calculates vertex positions,
- *              normals, and indicies for a 3D mathematical sphere and manages
- *              its Vertex Array Object (VAO) state.
- * Resources used: https://songho.ca/opengl/gl_sphere.html,
- *                 https://learnopengl.com/code_viewer_gh.php?code=src/6.pbr/1.1.lighting/lighting.cpp (Scoll down to void renderSphere())
- */
-
 #ifndef SPHERE_H
 #define SPHERE_H
 

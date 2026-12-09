@@ -1,12 +1,3 @@
-/*
- * Module: CS51012 - GPU Programming and real-time rendering
- * Assignment: Individual Program
- * File: Sphere.hpp 
- * Description: Procedural geometry generator. Calculates vertex positions,
- *              normals, and indicies for a 2D mathematical circle and manages
- *              its Vertex Array Object (VAO) state.
- */
-
 #ifndef CIRCLE_H
 #define CIRCLE_H
 

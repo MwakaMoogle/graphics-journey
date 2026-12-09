@@ -1,10 +1,12 @@
 /*
- * Module: CS51012 - GPU Programming and real-time rendering
+ * Module: CS51012 - GPU Programming and Real-Time Rendering
  * Assignment: Individual Program
- * File: Shader.hpp 
- * Description: Utility class to load compile, and link GLSL shader programs
- *              from disk. Provides abstraction for setting uniform variables
- *              on the GPU.
+ * File: Shader.hpp
+ * Author: Dylan Mwakasekele
+ * Description: Reads GLSL vertex and fragment shader source files from disk,
+ *              compiles and links them into an OpenGL shader program, and provides
+ *              helper methods for uploading uniform variables.
+ * References: https://learnopengl.com/Getting-started/Shaders
  */
 
 #ifndef SHADER_H
@@ -24,30 +26,29 @@ const std::string ERROR_LINE = "\n -- ------------------------------------------
 
 class Shader {
     public:
-        unsigned int ID; // OpenGL Program ID
+        unsigned int ID; // OpenGL Shader Program handle
 
-        // Constructor - reads ands builds the shader
+        // Constructor: loads vertex and fragment GLSL source files, compiles both stages,
+        // and links them into a single GPU shader program
         Shader(const char* vertexPath, const char* fragmentPath) {
             std::string vertexCode;
             std::string fragmentCode;
             std::ifstream vShaderFile;
             std::ifstream fShaderFile;
 
-            // Makes sure ifstream objects can throw excpetions
+            // Enable file stream exceptions on read failure
             vShaderFile.exceptions(std::ifstream::failbit | std::fstream::badbit);
-            vShaderFile.exceptions(std::ifstream::failbit | std::fstream::badbit);
+            fShaderFile.exceptions(std::ifstream::failbit | std::fstream::badbit);
 
             try {
-                // Open files
+                // Open shader source files and read contents into string streams
                 vShaderFile.open(vertexPath);
                 fShaderFile.open(fragmentPath);
                 std::stringstream vShaderStream, fShaderStream;
 
-                // Read file buffers into streams
                 vShaderStream << vShaderFile.rdbuf();
                 fShaderStream << fShaderFile.rdbuf();
 
-                // Convert stream into string
                 vertexCode = vShaderStream.str();
                 fragmentCode = fShaderStream.str();
             }
@@ -58,22 +59,22 @@ class Shader {
             const char* vShaderCode = vertexCode.c_str();
             const char* fShaderCode = fragmentCode.c_str();
 
-            // Compile shaders
+            // Compile shader stages
             unsigned int vertex, fragment;
 
-            // Vertex Shader
+            // Compile Vertex Shader
             vertex = glCreateShader(GL_VERTEX_SHADER);
             glShaderSource(vertex, 1, &vShaderCode, NULL);
             glCompileShader(vertex);
             checkCompileErrors(vertex, "VERTEX");
 
-            // Fragment Shader
+            // Compile Fragment Shader
             fragment = glCreateShader(GL_FRAGMENT_SHADER);
             glShaderSource(fragment, 1, &fShaderCode, NULL);
             glCompileShader(fragment);
             checkCompileErrors(fragment, "FRAGMENT");
 
-            // Shader Program
+            // Link compiled stages into the final Shader Program
             ID = glCreateProgram();
             glAttachShader(ID, vertex);
             glAttachShader(ID, fragment);
@@ -81,33 +82,43 @@ class Shader {
             checkCompileErrors(ID, "PROGRAM");
         }
 
-        // Activate shader
+        // Binds this shader program as the active OpenGL rendering pipeline
         void use() {
             glUseProgram(ID);
         }
 
-        // Utility uniform functions for matrix maths and lighting
+        // Uploads an integer uniform (e.g. texture sampler unit or light count)
         void setInt(const std::string &name, int value) const {
             glUniform1i(glGetUniformLocation(ID, name.c_str()), value);
         }
+
+        // Uploads a single-precision float uniform
         void setFloat(const std::string &name, float value) const {
             glUniform1f(glGetUniformLocation(ID, name.c_str()), value);
         }
+
+        // Uploads a 3-component floating-point vector uniform
         void setVec3(const std::string &name, const glm::vec3 &value) const {
             glUniform3fv(glGetUniformLocation(ID, name.c_str()), 1, &value[0]);
         }
+
+        // Uploads a 4-component floating-point vector uniform
         void setVec4(const std::string &name, const glm::vec4 &value) const {
             glUniform4fv(glGetUniformLocation(ID, name.c_str()), 1, &value[0]);
         }
+
+        // Uploads a 4x4 transformation matrix uniform in column-major order
         void setMat4(const std::string &name, const glm::mat4 &mat) const {
             glUniformMatrix4fv(glGetUniformLocation(ID, name.c_str()), 1, GL_FALSE, &mat[0][0]);
         }
+
+        // Uploads a boolean toggle uniform as an integer (0 or 1)
         void setBool(const std::string &name, bool value) const {
             glUniform1i(glGetUniformLocation(ID, name.c_str()), static_cast<int>(value));
         }
 
     private: 
-        // Utility function for checking shader compilation/linking errors
+        // Queries OpenGL shader compilation or program linking status and prints any error logs
         void checkCompileErrors(unsigned int shader, std::string type) {
             int success;
             char infoLog[1024];

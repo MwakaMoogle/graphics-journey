@@ -1,9 +1,18 @@
+/*
+ * Module: CS51012 - GPU Programming and Real-Time Rendering
+ * Assignment: Individual Program
+ * File: OrbitLine.cpp
+ * Author: Dylan Mwakasekele
+ * Description: Generates a unit-circle line loop on the XZ plane that is
+ *              scaled and translated per body to visualise orbital paths.
+ */
+
 #include <OrbitLine.hpp>
 #include <cmath>
 #include <glad/glad.h>
 
+// Constructor: generates a unit-radius circle of vertices on the XZ plane and uploads it to a VBO
 OrbitLine::OrbitLine() {
-
     float PI = 3.14159265359f;
 
     for (int i = 0; i < segments; i++) {
@@ -27,8 +36,9 @@ OrbitLine::OrbitLine() {
     glBindVertexArray(0);
 }
 
+// Binds the orbit VAO and renders a closed GL_LINE_LOOP
 void OrbitLine::draw() {
     glBindVertexArray(VAO);
     glDrawArrays(GL_LINE_LOOP, 0, segments);
     glBindVertexArray(0);
-} 
+}
