@@ -40,7 +40,7 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     const float sunOrbitSpeed          = 0.0f;
     const float sunRotationSpeed       = 0.1f;
     const float sunTilt                = 0.0f;
-    const std::string sunTexPath       = "../assets/textures/2k_sun.jpg";
+    const std::string sunTexPath       = "../assets/textures/8k_sun.jpg";
 
     // Inner Planets
     const glm::vec3 mercuryColour      = {169, 169, 169};
@@ -51,7 +51,7 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     const float mercuryOrbitSpeed      = 0.60f;
     const float mercuryRotationSpeed   = 0.15f;
     const float mercuryTilt            = glm::radians(0.034);
-    const std::string mercuryTexPath   = "../assets/textures/2k_mercury.jpg";
+    const std::string mercuryTexPath   = "../assets/textures/8k_mercury.jpg";
 
     const glm::vec3 venusColour        = {230, 195, 130};
     const float venusScale             = scaleRadius(0.949f);
@@ -62,7 +62,7 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     const float venusRotationSpeed     = 0.08f; 
     const float venusTilt              = glm::radians(177.4f);
     const std::string venusTexPath     = "../assets/textures/2k_venus_surface.jpg";    
-    const std::string venusCloudsPath  = "../assets/textures/2k_venus_atmosphere.jpg";
+    const std::string venusCloudsPath  = "../assets/textures/4k_venus_atmosphere.jpg";
 
     const glm::vec3 earthColour        = {70, 130, 180};
     const glm::vec3 earthAtmosphere   = normaliseRGB(glm::vec3(135,206,235));
@@ -73,10 +73,10 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     const float earthOrbitSpeed        = 0.25f;
     const float earthRotationSpeed     = 1.0f;
     const float earthTilt              = glm::radians(23.4f);
-    const std::string earthTexPath     = "../assets/textures/2k_earth_daymap.jpg";
-    const std::string earthSpecPath    = "../assets/textures/2k_earth_specular_map.png";
-    const std::string earthNightPath   = "../assets/textures/2k_earth_nightmap.jpg";
-    const std::string earthCloudsPath  = "../assets/textures/2k_earth_clouds.jpg";
+    const std::string earthTexPath     = "../assets/textures/8k_earth_daymap.jpg";
+    const std::string earthSpecPath    = "../assets/textures/8k_earth_specular_map.png";
+    const std::string earthNightPath   = "../assets/textures/8k_earth_nightmap.jpg";
+    const std::string earthCloudsPath  = "../assets/textures/8k_earth_clouds.jpg";
 
     const glm::vec3 marsColour         = {193, 68, 14};
     const float marsScale              = scaleRadius(0.532f);
@@ -86,7 +86,7 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     const float marsOrbitSpeed         = 0.18f;
     const float marsRotationSpeed      = 0.95f;
     const float marsTilt               = glm::radians(25.2f);
-    const std::string marsTexPath      = "../assets/textures/2k_mars.jpg";
+    const std::string marsTexPath      = "../assets/textures/8k_mars.jpg";
 
     // Outer Planets
     const glm::vec3 jupiterColour      = {216, 180, 140};
@@ -97,7 +97,7 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     const float jupiterOrbitSpeed      = 0.08f;
     const float jupiterRotationSpeed   = 2.2f;
     const float jupiterTilt            = glm::radians(3.1);
-    const std::string jupiterTexPath   = "../assets/textures/2k_jupiter.jpg";
+    const std::string jupiterTexPath   = "../assets/textures/8k_jupiter.jpg";
 
     const glm::vec3 saturnColour       = {235, 210, 155};
     const float saturnScale            = scaleRadius(9.45f);
@@ -107,7 +107,7 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     const float saturnOrbitSpeed       = 0.05f;
     const float saturnRotationSpeed    = 2.0f;
     const float saturnTilt             = glm::radians(26.7f);
-    const std::string saturnTexPath    = "../assets/textures/2k_saturn.jpg";
+    const std::string saturnTexPath    = "../assets/textures/8k_saturn.jpg";
 
     const glm::vec3 uranusColour       = {155, 215, 230};
     const float uranusScale            = scaleRadius(4.01f);
@@ -138,7 +138,7 @@ SolarSystem::SolarSystem(Sphere* sharedSphere, Circle* sharedCircle, const Model
     const float moonOrbitSpeed         = 0.80f;
     const float moonRotationSpeed      = 0.80f; 
     const float moonTilt               = glm::radians(6.7f);
-    const std::string moonTexPath      = "../assets/textures/2k_moon.jpg";
+    const std::string moonTexPath      = "../assets/textures/4k_moon.jpg";
 
     
     // 0: Sun (parentIndex = -1, orbits origin)
